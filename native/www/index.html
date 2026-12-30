@@ -3310,7 +3310,7 @@ html[data-appearance="light"] #sheet-course, html[data-appearance="light"] #shee
       .mcal-pills{ scroll-behavior:smooth; }
     </style>
     <style id="map-polish-style">
-#tabmap-pane-yotsuya .map-frame, #tabmap-pane-mejiro .map-frame{ padding:0; margin-left:-16px; margin-right:-16px; border-left:none; border-right:none; border-radius:0; }
+#tabmap-pane-yotsuya .map-frame, #tabmap-pane-mejiro .map-frame, #tabmap-pane-dome .map-frame{ padding:0; margin-left:-16px; margin-right:-16px; border-left:none; border-right:none; border-radius:0; }
 #tabmap-pane-yotsuya .map-stage img, #tabmap-pane-mejiro .map-stage img{ border-radius:0; }
 .map-zoom-btn{ background:var(--claret); border-color:var(--claret); color:#fff; font-size:14px; font-weight:900; padding:10px 20px; margin:10px 10px 10px auto; }
 .map-note:has(.mn-name:empty):has(.mn-sub:empty){ display:none; }
@@ -3908,32 +3908,10 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
 </script>
 <style id="drawer-vscroll-fix">.drawer{ overflow-y:auto; touch-action:pan-y; }</style>
 <style id="ical-style">
-.ical-card{ margin:10px 2px 12px; border:1px solid #e7e1ea; border-radius:14px; background:var(--card,#fff); overflow:hidden; }
-.ical-head{ display:flex; align-items:center; gap:8px; width:100%; padding:12px 14px; background:none; border:none; font:inherit; font-size:13.5px; font-weight:700; color:var(--app-ink,#333); cursor:pointer; text-align:left; }
-.ical-chev{ transition:transform .2s; color:#999; margin-left:auto; }
-.ical-head.open .ical-chev{ transform:rotate(90deg); }
-.ical-body{ padding:0 14px 14px; }
-.ical-desc{ font-size:12px; line-height:1.7; color:#666; margin:0 0 8px; }
-.ical-steps{ font-size:12px; line-height:1.7; color:#666; margin:0 0 10px; padding-left:18px; }
-.ical-steps a{ color:var(--claret,#7a1f2b); font-weight:700; }
-#ical-url{ width:100%; box-sizing:border-box; padding:10px 12px; border:1px solid #ddd; border-radius:10px; font-size:12.5px; font-family:inherit; }
-.ical-btns{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
-.ical-btn{ padding:9px 14px; border-radius:999px; border:1px solid #ddd; background:#fff; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; color:var(--app-ink,#333); }
-.ical-btn.main{ background:var(--claret,#7a1f2b); border-color:transparent; color:#fff; }
-.ical-btn.danger{ color:#c0392b; }
-.ical-msg{ font-size:12px; line-height:1.6; color:#b3261e; margin:8px 0 0; }
-.ical-msg:empty{ display:none; }
+/* カレンダー連携カードは 2026-12-29 撤去（名城の公式システムに iCal フィードの
+   発行経路が無いため。BUILD-LOG §17）。既存ユーザーの端末に残る連携由来の課題
+   （src:"ical"）のバッジ表示に必要なルールだけを残す。 */
 .tk2-ical-badge{ display:inline-block; font-size:10px; font-weight:700; line-height:1.5; color:#fff; background:#2e7d5b; border-radius:6px; padding:0 6px; margin-left:6px; vertical-align:2px; white-space:nowrap; }
-.ical-getbtn{ display:inline-block; margin:0 0 10px; padding:9px 14px; border:1px solid var(--claret,#7a1f2b); border-radius:999px; color:var(--claret,#7a1f2b); font-size:12.5px; font-weight:700; text-decoration:none; }
-.ical-linked{ display:none; }
-.ical-card.linked .ical-linked{ display:block; }
-.ical-card.linked .ical-unlinked{ display:none; }
-.ical-btns.small{ margin-top:8px; }
-.ical-btns.small .ical-btn{ padding:6px 12px; font-size:12px; }
-.ical-help{ margin-top:10px; }
-.ical-help summary{ font-size:12px; font-weight:700; color:#888; cursor:pointer; padding:2px 0; }
-.ical-help .ical-steps{ margin-top:8px; }
-.ical-note{ font-size:12px; line-height:1.7; color:#666; margin:0; }
 </style>
 </head>
   <body>
@@ -4028,7 +4006,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     <div class="wrap">
       <div class="kicker">MEIJO UNIVERSITY</div>
       <h1>名城生のミカタ<br />公式時間割表の科目データ入り</h1>
-      <p class="lead">名城大学の時間割アプリのプレビューです。天白・八事・ナゴヤドーム前の10学部22学科、90分1〜7時限、前期・後期に合わせ、公式時間割表6,646レコードで検索と追加ができます。シラバス詳細は未取込のため、各科目から公式ページへ案内します。</p>
+      <p class="lead">名城大学の時間割アプリです。天白・八事・ナゴヤドーム前の10学部22学科、90分1〜7時限、前期・後期に合わせ、公式時間割表6,646レコードで検索と追加ができます。シラバス詳細は未取込のため、各科目から公式ページへ案内します。</p>
 
       <div class="stage">
         <div class="phone" id="phone">
@@ -4512,9 +4490,9 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             <div class="rev-picker" id="rev-picker" hidden></div>
             <div class="rev-gate" id="rev-gate" hidden>
               <div class="rev-gate-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
-              <div class="rev-gate-t">口コミはまだ使えません</div>
-              <p class="rev-gate-p">口コミは、大学ごとのデータ分離を確認できるまで停止しています。</p>
-              <div class="rev-gate-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>大学ごとのデータ分離を確認できるまで、ログインと口コミは停止しています</div>
+              <div class="rev-gate-t">ログインすると口コミが使えます</div>
+              <p class="rev-gate-p">口コミの閲覧・投稿にはログインが必要です。ログインすると、名城大学の授業評価・口コミが見られます。</p>
+              <div class="rev-gate-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ログインすると口コミの閲覧・投稿ができます</div>
               <button class="rev-gate-btn" id="rev-gate-btn" type="button"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button><p style="margin-top:10px;text-align:center;font-size:12px;line-height:1.7;color:#8a8a95">ログインすると、<a href="terms.html" style="color:#8a8a95;text-decoration:underline">利用規約</a>および<a href="privacy.html" style="color:#8a8a95;text-decoration:underline">プライバシーポリシー</a>に同意したものとみなします</p>
             </div>
             <div class="rev-wrap">
@@ -5279,34 +5257,6 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             <div class="tk2-head"><div style="flex:1"></div><span class="tk2-count" id="task-open-count"></span></div>
             <p class="task-today" id="task-today"></p>
             <p class="task-sort-hint" id="task-sort-hint" hidden></p>
-                        <div class="ical-card" id="ical-card">
-              <button type="button" class="ical-head" id="ical-toggle" aria-expanded="false">カレンダー連携（名城での取得方法は未確認）<span class="ical-chev" aria-hidden="true">›</span></button>
-              <div class="ical-body" id="ical-body" hidden>
-                <div class="ical-unlinked">
-                  <p class="ical-desc">iCal形式のURLを貼ると課題の締切を取り込めますが、名城大学の公式システムでそのURLを取得できるかは未確認です。</p>
-                  <a class="ical-getbtn" href="https://www.meijo-u.ac.jp/student_staff/" target="_blank" rel="noopener">公式学生ページでURLを取得する</a>
-                  <input type="url" id="ical-url" placeholder="https://www.meijo-u.ac.jp/student_staff/calendar/export_execute.php?…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="カレンダーエクスポートURL" />
-                  <div class="ical-btns">
-                    <button type="button" class="ical-btn main" id="ical-save">保存して取り込む</button>
-                  </div>
-                </div>
-                <div class="ical-linked">
-                  <div class="ical-btns small">
-                    <button type="button" class="ical-btn danger" id="ical-remove" hidden>連携を解除</button>
-                  </div>
-                </div>
-                <p class="ical-msg" id="ical-msg" aria-live="polite"></p>
-                <details class="ical-help">
-                  <summary>やり方・注意を見る</summary>
-                  <ol class="ical-steps">
-                    <li><a href="https://www.meijo-u.ac.jp/student_staff/" target="_blank" rel="noopener">公式システムのカレンダー（名城での取得方法は未確認）エクスポート画面を開く</a>（ログイン画面が出たら、そのままログインしてください）</li>
-                    <li>名城大学での取得手順は未確認です。公式システム側にiCalの書き出しがある場合だけ使えます</li>
-                    <li>表示されたURLをコピーして、上に貼り付ける</li>
-                  </ol>
-                  <p class="ical-note">IDやパスワードは不要です。URLはこの端末の中だけに保存され、サーバーには送られません。手入力の課題はそのまま残ります。</p>
-                </details>
-              </div>
-            </div>
                         <style id="trem-style">
 .trem-card{ margin:0 2px 10px; border:1px solid #e7e1ea; border-radius:14px; background:var(--card,#fff); padding:7px 12px; }
 .trem-row{ display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; color:var(--app-ink,#333); min-height:34px; }
@@ -5339,18 +5289,18 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             </div>
             <div class="acard" id="friend-list-card">
               <h3>友だち</h3>
-              <p class="cand-none">友だち機能は、ログインと大学ごとのデータ分離が用意できるまで停止しています。</p>
+              <p class="cand-none">友だち機能はログインすると使えます。追加した友だちはここに表示されます。</p>
             </div>
             
           </div>
 
           <!-- ============ マップ ============ -->
-          <div class="screen view" id="view-map"><div class="acard" id="mj-map-note"><h3>公式校舎配置図</h3><p>全体図を正確になぞり切れていないため、模式図は作っていません。建物の位置は公式PDFを正としてください。</p><p><a href="https://www.meijo-u.ac.jp/student_staff/guidebook/guidebook_C.pdf" target="_blank" rel="noopener" style="font-weight:800;color:#AF1D3B">名城大学 校舎配置図（公式PDF）を開く</a></p><p><b>天白</b> 〒468-8502 名古屋市天白区塩釜口一丁目501番地。法・経営・経済・情報工・理工・農。タワー75、共通講義棟南／北／東、研究実験棟I〜IV、6・9・10・11・12・13号館、本部棟、校友会館、LIONS ARENA。</p><p><b>八事</b> 〒468-8503 名古屋市天白区八事山150。薬学部。新1号館・新2号館・新3号館・7号館・学生会館（城薬ホール）。</p><p><b>ナゴヤドーム前</b> 〒461-8534 名古屋市東区矢田南4-102-9。外国語・人間・都市情報。北館（DN）・西館（DW）・南館（DS）・東館。</p><p class="src-note">教室記号の展開（S/N/H/E/T/Kなど）は公式資料同士で食い違うため断定しません。位置情報出欠は3キャンパスの基準データが無く未対応です。</p></div>
-            <div class="appbar"><button class="abar-btn btn-menu" type="button" aria-label="メニューを開く" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><div class="sem-pill map-pill"><span class="map-pill-title">マップ</span><span class="map-pill-seg" role="group" aria-label="キャンパス切替"><button type="button" id="tabmap-campus-yotsuya" class="on" aria-pressed="true">天白</button><button type="button" id="tabmap-campus-mejiro" aria-pressed="false">八事</button></span></div></div>
+          <div class="screen view" id="view-map"><div class="acard" id="mj-map-note"><h3>キャンパスマップ</h3><p>3キャンパスの公式イラストマップを掲載しています。上の切替でキャンパスを選ぶと、そのキャンパスの地図が表示されます。建物ボタンや教室検索で建物を選ぶと、地図上で枠表示されます。</p><p><a href="https://www.meijo-u.ac.jp/student_staff/guidebook/guidebook_C.pdf" target="_blank" rel="noopener" style="font-weight:800;color:#AF1D3B">名城大学 校舎配置図（公式PDF）を開く</a>（建物の正確な位置は公式PDFが正です）</p><p><b>天白</b> 〒468-8502 名古屋市天白区塩釜口一丁目501番地。法・経営・経済・情報工・理工・農。タワー75、共通講義棟南／北／東、研究実験棟I〜IV、6・9・10・11・12・13号館、本部棟、校友会館、LIONS ARENA。</p><p><b>八事</b> 〒468-8503 名古屋市天白区八事山150。薬学部。新1号館・新2号館・新3号館・7号館・学生会館（城薬ホール）。</p><p><b>ナゴヤドーム前</b> 〒461-8534 名古屋市東区矢田南4-102-9。外国語・人間・都市情報。北館（DN）・西館（DW）・南館（DS）・東館。</p><p class="src-note">教室記号の展開（S/N/H/E/T/Kなど）は公式資料同士で食い違うため断定しません。位置情報出欠の判定座標は、3キャンパスの公式住所から確定した値を使っています（2026-12-29 照合）。</p></div>
+            <div class="appbar"><button class="abar-btn btn-menu" type="button" aria-label="メニューを開く" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><div class="sem-pill map-pill"><span class="map-pill-title">マップ</span><span class="map-pill-seg" role="group" aria-label="キャンパス切替"><button type="button" id="tabmap-campus-yotsuya" class="on" aria-pressed="true">天白</button><button type="button" id="tabmap-campus-mejiro" aria-pressed="false">八事</button><button type="button" id="tabmap-campus-dome" aria-pressed="false">ナゴヤドーム前</button></span></div></div>
             <div class="tabmap-room-box">
               <label class="tabmap-room-label" for="tabmap-room-q">教室番号・設備名で探す<small>1文字入力で候補が出ます</small></label>
               <div class="tabmap-room-row">
-                <input type="search" id="tabmap-room-q" placeholder="未対応です" aria-label="教室番号・設備名で検索" autocomplete="off" enterkeyhint="search" />
+                <input type="search" id="tabmap-room-q" placeholder="教室番号・設備名を入力" aria-label="教室番号・設備名で検索" autocomplete="off" enterkeyhint="search" />
                 <button type="button" id="tabmap-room-go" aria-label="探す"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.7 16.7"/></svg></button>
               </div>
               <div class="tabmap-room-cands" id="tabmap-room-cands" role="listbox" aria-label="教室・設備の候補"></div>
@@ -5363,32 +5313,30 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               </div>
               <div class="map-frame" id="tabmap-frame-y">
                 <div class="map-stage" id="tabmap-stage">
-                  <img src="map-info.png" alt="名城大学 天白キャンパス アクセシビリティマップ（大学公式マップの画像そのもの）。選んだ建物・設備のある建物に枠が表示されます">
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
+                  <img src="map-tenpaku.jpg" alt="天白キャンパスマップ（公式イラスト）">
+                  <div class="map-hl" data-bldg="lecN" style="left:29.5%;top:30.0%;width:20.7%;height:6.5%"></div>
+                  <div class="map-hl" data-bldg="lecS" style="left:22.0%;top:35.0%;width:11.5%;height:14.0%"></div>
+                  <div class="map-hl" data-bldg="lecE" style="left:44.8%;top:45.2%;width:11.3%;height:11.6%"></div>
+                  <div class="map-hl" data-bldg="t75" style="left:34.5%;top:38.5%;width:9.5%;height:13.0%"></div>
+                  <div class="map-hl" data-bldg="6" style="left:55.5%;top:40.5%;width:8.0%;height:5.5%"></div>
+                  <div class="map-hl" data-bldg="7" style="left:51.5%;top:35.5%;width:5.0%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="8" style="left:52.0%;top:44.0%;width:9.0%;height:5.5%"></div>
+                  <div class="map-hl" data-bldg="9" style="left:43.0%;top:42.5%;width:8.5%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="10" style="left:35.0%;top:35.0%;width:12.5%;height:7.5%"></div>
+                  <div class="map-hl" data-bldg="11" style="left:37.8%;top:57.0%;width:16.4%;height:7.7%"></div>
+                  <div class="map-hl" data-bldg="12" style="left:14.4%;top:51.7%;width:9.9%;height:6.1%"></div>
+                  <div class="map-hl" data-bldg="13" style="left:53.0%;top:37.5%;width:8.0%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="14" style="left:8.3%;top:52.0%;width:6.4%;height:5.5%"></div>
+                  <div class="map-hl" data-bldg="r1" style="left:31.8%;top:25.0%;width:19.2%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="r2" style="left:66.5%;top:53.9%;width:20.8%;height:14.1%"></div>
+                  <div class="map-hl" data-bldg="r3" style="left:62.0%;top:37.0%;width:13.5%;height:7.5%"></div>
+                  <div class="map-hl" data-bldg="r4" style="left:60.6%;top:42.4%;width:9.9%;height:9.4%"></div>
+                  <div class="map-hl" data-bldg="lib" style="left:34.6%;top:52.5%;width:10.5%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="honbu" style="left:24.1%;top:51.2%;width:9.6%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="gym" style="left:12.3%;top:48.0%;width:12.9%;height:5.5%"></div>
+                  <div class="map-hl" data-bldg="arena" style="left:1.3%;top:57.8%;width:16.8%;height:13.0%"></div>
+                  <div class="map-hl" data-bldg="club" style="left:5.2%;top:54.8%;width:13.0%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="koyu" style="left:18.4%;top:80.8%;width:3.2%;height:8.5%"></div>
                 </div>
                 <button type="button" class="map-zoom-btn" id="tabmap-zoom-open">⤢ 拡大表示</button>
               </div>
@@ -5413,20 +5361,51 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             <div id="tabmap-pane-mejiro" hidden>
               <div class="map-frame">
                 <div class="map-stage" id="tabmap-stage-mejiro">
-                  <img src="map-info.png" alt="名城大学 八事キャンパス 公式キャンパスマップ（大学公式の鳥瞰イラストそのもの）。右が1号館、左が2号館です">
-                  
-                  
+                  <img src="map-yagoto.jpg" alt="八事キャンパスマップ（公式イラスト）">
+                  <div class="map-hl" data-mbldg="m1" style="left:76.8%;top:17.2%;width:14.0%;height:33.4%"></div>
+                  <div class="map-hl" data-mbldg="m2" style="left:21.9%;top:31.1%;width:29.7%;height:22.3%"></div>
+                  <div class="map-hl" data-mbldg="m3" style="left:59.4%;top:11.7%;width:27.0%;height:15.1%"></div>
+                  <div class="map-hl" data-mbldg="m4" style="left:30.1%;top:16.7%;width:23.9%;height:18.7%"></div>
+                  <div class="map-hl" data-mbldg="m5" style="left:50.6%;top:9.9%;width:14.0%;height:16.2%"></div>
+                  <div class="map-hl" data-mbldg="m6" style="left:14.4%;top:48.3%;width:24.9%;height:19.1%"></div>
                 </div>
                 <button type="button" class="map-zoom-btn" id="tabmap-zoom-open-mejiro">⤢ 拡大表示</button>
               </div>
               <div class="map-others-h">建物</div>
               <div class="map-others" id="tabmap-mejiro-bldgs">
-                <button type="button" data-tmbldg-btn="m1">1号館</button>
-                <button type="button" data-tmbldg-btn="m2">2号館</button>
+                <button type="button" data-tmbldg-btn="m1">新1号館</button>
+                <button type="button" data-tmbldg-btn="m2">新2号館</button>
+                <button type="button" data-tmbldg-btn="m3">新3号館</button>
+                <button type="button" data-tmbldg-btn="m4">7号館</button>
+                <button type="button" data-tmbldg-btn="m5">体育館</button>
+                <button type="button" data-tmbldg-btn="m6">学生会館（城薬ホール）</button>
               </div>
-              <p class="map-mejiro-status" id="tabmap-mejiro-status">建物の位置は上の公式校舎配置図で確認してください。</p>
-              <p class="src-note">八事キャンパスは薬学部（6年制）の拠点です。ナゴヤドーム前キャンパスの建物は上の公式校舎配置図で確認してください。</p>
+              <p class="map-mejiro-status" id="tabmap-mejiro-status">建物をタップすると、地図上で枠表示されます。</p>
+              <p class="src-note">八事キャンパスは薬学部（6年制）の拠点です。ナゴヤドーム前キャンパスは「ナゴヤドーム前」の切替で見られます。</p>
               
+            </div>
+            <div id="tabmap-pane-dome" hidden>
+              <div class="map-frame">
+                <div class="map-stage" id="tabmap-stage-dome">
+                  <img src="map-dome.jpg" alt="ナゴヤドーム前キャンパスマップ（公式イラスト）">
+                  <div class="map-hl" data-dbldg="d1" style="left:20.2%;top:14.4%;width:23.1%;height:15.7%"></div>
+                  <div class="map-hl" data-dbldg="d2" style="left:50.3%;top:9.4%;width:25.9%;height:35.0%"></div>
+                  <div class="map-hl" data-dbldg="d3" style="left:22.5%;top:32.0%;width:15.3%;height:32.9%"></div>
+                  <div class="map-hl" data-dbldg="d4" style="left:45.4%;top:43.6%;width:42.6%;height:26.4%"></div>
+                  <div class="map-hl" data-dbldg="d5" style="left:36.0%;top:63.0%;width:13.0%;height:12.0%"></div>
+                </div>
+                <button type="button" class="map-zoom-btn" id="tabmap-zoom-open-dome">⤢ 拡大表示</button>
+              </div>
+              <div class="map-others-h">建物</div>
+              <div class="map-others" id="tabmap-dome-bldgs">
+                <button type="button" data-tdbldg-btn="d1">東館</button>
+                <button type="button" data-tdbldg-btn="d2">南館</button>
+                <button type="button" data-tdbldg-btn="d3">北館</button>
+                <button type="button" data-tdbldg-btn="d4">西館</button>
+                <button type="button" data-tdbldg-btn="d5">メインゲート</button>
+              </div>
+              <p class="map-mejiro-status" id="tabmap-dome-status">建物をタップすると、地図上で枠表示されます。</p>
+              <p class="src-note">ナゴヤドーム前キャンパスは外国語学部・人間学部・都市情報学部の拠点です。</p>
             </div>
             <div class="map-full" id="tabmap-full" role="dialog" aria-modal="true" aria-label="キャンパスマップ拡大表示">
               <div class="map-full-head">
@@ -5626,7 +5605,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
 <div class="acard">
               <h3>出欠の自動記録（位置情報）</h3>
               <div id="geo-settings"></div>
-              <p class="src-note">位置情報による出欠の自動記録は、天白・八事・ナゴヤドーム前の基準データが無いため未対応です。オンにしても判定は行われません。座標がサーバーに送られたり、保存されたりすることはありません。友だちと位置を共有する機能もありません。</p>
+              <p class="src-note">位置情報による出欠の自動記録は、3キャンパスの公式住所から確定した判定範囲を使います。座標がサーバーに送られたり、保存されたりすることはありません。友だちと位置を共有する機能もありません。</p>
             </div>
             </div>
           </div><!-- ============ 設定：テーマカラー ============ -->
@@ -5757,7 +5736,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                   <span class="qr-box"><canvas id="my-qr-mini" width="92" height="92" role="img" aria-label="自分のQRコード（ログインすると表示されます）"></canvas></span>
                   <span class="myqr-who">
                     <span style="display:flex;align-items:center;gap:9px"><span class="avatar" id="fr-my-avatar" style="background:#AF1D3B;width:38px;height:38px;font-size:15px">ゲ</span><span><span class="mw-name" id="fr-my-name" style="display:block">ゲスト</span><span class="mw-id" id="fr-my-id" style="display:block">ログインすると @ID が表示されます</span></span></span>
-                    <span class="mw-note" style="display:block">ログインが停止している間、QRコードと @ID は使えません。</span>
+                    <span class="mw-note" style="display:block">ログインするとQRコードと @ID が使えます。</span>
                   </span>
                 </div>
                 <div class="add-act-row">
@@ -5828,7 +5807,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 </div>
               </div>
               <p class="share-note">相手にこの画面を見せて、「QRを読み取る」で読み取ってもらうと、あなたに友だち申請が届きます。離れている相手には @ID を伝えて、ID検索から申請してもらえます。</p>
-              <p class="src-note" style="margin-top:10px">ログインは現在停止しているため、QRコードと @ID はまだ使えません。未ログイン時はQRコードを表示せず、ログインすると表示される旨を案内します。表示名・@ID・アイコンはマイページの「プロフィールを編集」から変更でき、変えるとこのQRも連動します。</p>
+              <p class="src-note" style="margin-top:10px">未ログイン時はQRコードを表示せず、ログインするとQRコードと @ID が表示されます。表示名・@ID・アイコンはマイページの「プロフィールを編集」から変更でき、変えるとこのQRも連動します。</p>
             </div>
           </div>
 
@@ -5851,7 +5830,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <p class="scan-status" id="scan-status">相手のQRコードを枠内に入れてください<span>シートを開くとカメラが起動します。相手のQRコードを枠内に入れてください。</span></p>
               <div id="scan-result"></div>
               <button type="button" class="startup-preview" id="scan-retry" hidden>もう一度読み取る</button>
-              <p class="src-note" style="margin-top:12px">相手のQRコードをカメラで読み取ります。ログインが停止している間、友だちの追加はできません。</p>
+              <p class="src-note" style="margin-top:12px">相手のQRコードをカメラで読み取ります。友だちの追加にはログインが必要です。</p>
             </div>
           </div>
 
@@ -5917,6 +5896,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <div class="map-campus-toggle" role="group" aria-label="キャンパス切替">
                 <button type="button" id="map-campus-yotsuya" class="on" aria-pressed="true">天白</button>
                 <button type="button" id="map-campus-mejiro" aria-pressed="false">八事</button>
+                <button type="button" id="map-campus-dome" aria-pressed="false">ナゴヤドーム前</button>
               </div>
               <div id="map-pane-yotsuya">
               <div class="map-target">
@@ -5925,32 +5905,30 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               </div>
               <div class="map-frame">
                 <div class="map-stage" id="map-stage">
-                  <img src="map-info.png" alt="名城大学 天白キャンパス アクセシビリティマップ（大学公式マップの画像そのもの）。点滅している建物が、探している教室のある建物です">
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
+                  <img src="map-tenpaku.jpg" alt="天白キャンパスマップ（公式イラスト）">
+                  <div class="map-hl" data-bldg="lecN" style="left:29.5%;top:30.0%;width:20.7%;height:6.5%"></div>
+                  <div class="map-hl" data-bldg="lecS" style="left:22.0%;top:35.0%;width:11.5%;height:14.0%"></div>
+                  <div class="map-hl" data-bldg="lecE" style="left:44.8%;top:45.2%;width:11.3%;height:11.6%"></div>
+                  <div class="map-hl" data-bldg="t75" style="left:34.5%;top:38.5%;width:9.5%;height:13.0%"></div>
+                  <div class="map-hl" data-bldg="6" style="left:55.5%;top:40.5%;width:8.0%;height:5.5%"></div>
+                  <div class="map-hl" data-bldg="7" style="left:51.5%;top:35.5%;width:5.0%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="8" style="left:52.0%;top:44.0%;width:9.0%;height:5.5%"></div>
+                  <div class="map-hl" data-bldg="9" style="left:43.0%;top:42.5%;width:8.5%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="10" style="left:35.0%;top:35.0%;width:12.5%;height:7.5%"></div>
+                  <div class="map-hl" data-bldg="11" style="left:37.8%;top:57.0%;width:16.4%;height:7.7%"></div>
+                  <div class="map-hl" data-bldg="12" style="left:14.4%;top:51.7%;width:9.9%;height:6.1%"></div>
+                  <div class="map-hl" data-bldg="13" style="left:53.0%;top:37.5%;width:8.0%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="14" style="left:8.3%;top:52.0%;width:6.4%;height:5.5%"></div>
+                  <div class="map-hl" data-bldg="r1" style="left:31.8%;top:25.0%;width:19.2%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="r2" style="left:66.5%;top:53.9%;width:20.8%;height:14.1%"></div>
+                  <div class="map-hl" data-bldg="r3" style="left:62.0%;top:37.0%;width:13.5%;height:7.5%"></div>
+                  <div class="map-hl" data-bldg="r4" style="left:60.6%;top:42.4%;width:9.9%;height:9.4%"></div>
+                  <div class="map-hl" data-bldg="lib" style="left:34.6%;top:52.5%;width:10.5%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="honbu" style="left:24.1%;top:51.2%;width:9.6%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="gym" style="left:12.3%;top:48.0%;width:12.9%;height:5.5%"></div>
+                  <div class="map-hl" data-bldg="arena" style="left:1.3%;top:57.8%;width:16.8%;height:13.0%"></div>
+                  <div class="map-hl" data-bldg="club" style="left:5.2%;top:54.8%;width:13.0%;height:6.0%"></div>
+                  <div class="map-hl" data-bldg="koyu" style="left:18.4%;top:80.8%;width:3.2%;height:8.5%"></div>
                 </div>
                 <button type="button" class="map-zoom-btn" id="map-zoom-open">⤢ 拡大表示</button>
               </div>
@@ -5968,22 +5946,56 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 </div>
                 <div class="map-frame">
                   <div class="map-stage" id="map-stage-mejiro">
-                    <img src="map-info.png" alt="名城大学 八事キャンパス 公式キャンパスマップ（大学公式の鳥瞰イラストそのもの）。右が1号館、左が2号館です">
-                    
-                    
-                  </div>
+                  <img src="map-yagoto.jpg" alt="八事キャンパスマップ（公式イラスト）">
+                  <div class="map-hl" data-mbldg="m1" style="left:76.8%;top:17.2%;width:14.0%;height:33.4%"></div>
+                  <div class="map-hl" data-mbldg="m2" style="left:21.9%;top:31.1%;width:29.7%;height:22.3%"></div>
+                  <div class="map-hl" data-mbldg="m3" style="left:59.4%;top:11.7%;width:27.0%;height:15.1%"></div>
+                  <div class="map-hl" data-mbldg="m4" style="left:30.1%;top:16.7%;width:23.9%;height:18.7%"></div>
+                  <div class="map-hl" data-mbldg="m5" style="left:50.6%;top:9.9%;width:14.0%;height:16.2%"></div>
+                  <div class="map-hl" data-mbldg="m6" style="left:14.4%;top:48.3%;width:24.9%;height:19.1%"></div>
+                </div>
                   <button type="button" class="map-zoom-btn" id="map-zoom-open-mejiro">⤢ 拡大表示</button>
                 </div>
                 <div class="map-others-h">建物</div>
                 <div class="map-others" id="map-mejiro-bldgs">
-                  <button type="button" data-mbldg-btn="m1">1号館</button>
-                  <button type="button" data-mbldg-btn="m2">2号館</button>
+                  <button type="button" data-mbldg-btn="m1">新1号館</button>
+                  <button type="button" data-mbldg-btn="m2">新2号館</button>
+                  <button type="button" data-mbldg-btn="m3">新3号館</button>
+                  <button type="button" data-mbldg-btn="m4">7号館</button>
+                  <button type="button" data-mbldg-btn="m5">体育館</button>
+                  <button type="button" data-mbldg-btn="m6">学生会館（城薬ホール）</button>
                 </div>
-                <p class="map-mejiro-status" id="map-mejiro-status">建物の位置は上の公式校舎配置図で確認してください。</p>
-                <p class="src-note">八事キャンパスは薬学部（6年制）の拠点です。ナゴヤドーム前キャンパスの建物は上の公式校舎配置図で確認してください。</p>
+                <p class="map-mejiro-status" id="map-mejiro-status">建物をタップすると、地図上で枠表示されます。</p>
+                <p class="src-note">八事キャンパスは薬学部（6年制）の拠点です。ナゴヤドーム前キャンパスは「ナゴヤドーム前」の切替で見られます。</p>
                 
               </div>
             </div>
+            <div id="map-pane-dome" hidden>
+                <div class="map-target">
+                  <div class="mt-room">ナゴヤドーム前キャンパス</div>
+                </div>
+                <div class="map-frame">
+                  <div class="map-stage" id="map-stage-dome">
+                    <img src="map-dome.jpg" alt="ナゴヤドーム前キャンパスマップ（公式イラスト）">
+                    <div class="map-hl" data-dbldg="d1" style="left:20.2%;top:14.4%;width:23.1%;height:15.7%"></div>
+                  <div class="map-hl" data-dbldg="d2" style="left:50.3%;top:9.4%;width:25.9%;height:35.0%"></div>
+                  <div class="map-hl" data-dbldg="d3" style="left:22.5%;top:32.0%;width:15.3%;height:32.9%"></div>
+                  <div class="map-hl" data-dbldg="d4" style="left:45.4%;top:43.6%;width:42.6%;height:26.4%"></div>
+                  <div class="map-hl" data-dbldg="d5" style="left:36.0%;top:63.0%;width:13.0%;height:12.0%"></div>
+                  </div>
+                  <button type="button" class="map-zoom-btn" id="map-zoom-open-dome">⤢ 拡大表示</button>
+                </div>
+                <div class="map-others-h">建物</div>
+                <div class="map-others" id="map-dome-bldgs">
+                  <button type="button" data-dbldg-btn="d1">東館</button>
+                  <button type="button" data-dbldg-btn="d2">南館</button>
+                  <button type="button" data-dbldg-btn="d3">北館</button>
+                  <button type="button" data-dbldg-btn="d4">西館</button>
+                  <button type="button" data-dbldg-btn="d5">メインゲート</button>
+                </div>
+                <p class="map-mejiro-status" id="map-dome-status">建物をタップすると、地図上で枠表示されます。</p>
+                <p class="src-note">ナゴヤドーム前キャンパスは外国語学部・人間学部・都市情報学部の拠点です。</p>
+              </div>
             <div class="map-full" id="map-full" role="dialog" aria-modal="true" aria-label="キャンパスマップ拡大表示">
               <div class="map-full-head">
                 <div class="ttl" id="map-full-ttl">キャンパスマップ（拡大）</div>
@@ -6672,7 +6684,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               </div>
               <p class="pf-err" id="pf-err" role="alert"></p>
               <button type="button" class="pf-save" id="pf-save">保存する</button>
-              <p class="src-note" style="margin-top:10px">保存先はこの端末の中だけです。ログインとクラウド同期は、大学ごとのデータ分離を確認できるまで停止しています。</p>
+              <p class="src-note" style="margin-top:10px">保存先はこの端末の中だけです。ログインすると、プロフィールはクラウドにも同期されます。</p>
             </div>
           </div>
 
@@ -6765,7 +6777,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 <span class="me-card-txt">
                   <span class="me-name" id="me-name">ゲスト</span>
                   <span class="me-userid" id="me-userid">ログインすると @ID が表示されます</span>
-                  <span class="me-meta" id="me-meta" style="display:block">所属と名前はこの端末に保存されます（ログインは停止中）</span>
+                  <span class="me-meta" id="me-meta" style="display:block">所属と名前はこの端末に保存されます</span>
                   <span class="me-bio" id="me-bio" style="display:block"></span>
                 </span>
               </div>
@@ -6783,7 +6795,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
             <div class="acard" id="account-card" aria-label="アカウント">
               <h3>アカウント</h3>
               <div id="fb-logged-out">
-                <p>ログイン・口コミ・友だち・クラウド同期は、大学ごとのデータ分離を確認できるまで停止しています。時間割・課題・出欠はログインなしでこの端末に保存されます。</p>
+                <p>ログインすると、口コミ・友だち・クラウド同期が使えます。時間割・課題・出欠はログインなしでもこの端末に保存されます。</p>
                 <div class="fb-login-row">
                   <button type="button" class="profile-edit-btn" id="btn-google-login"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.3h6.5c-.1 1.1-.8 2.7-2.4 3.8l3.7 2.9c2.3-2.1 3.7-5.2 3.7-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.7-2.9c-1 .7-2.4 1.2-4.2 1.2-3.2 0-5.9-2.1-6.8-5.1L1.3 17.2C3.3 21.2 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3L1.3 6.8C.5 8.4 0 10.1 0 12s.5 3.6 1.3 5.2l3.9-2.9z"/><path fill="#EA4335" d="M12 4.7c1.8 0 3 .8 3.7 1.4l3.3-3.2C17.9 1.1 15.2 0 12 0 7.3 0 3.3 2.8 1.3 6.8l3.9 2.9c.9-2.9 3.6-5 6.8-5z"/></svg>Googleでログイン</button>
                   <button type="button" class="fb-apple-btn" id="btn-apple-login"><svg viewBox="0 0 384 512" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>Appleでサインイン</button>
@@ -6891,7 +6903,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
         </div>
       </div>
 
-      <section class="below"><h2>名城生のミカタ（プレビュー）</h2><p class="sub">名城大学10学部22学科の公式授業時間割表2026年度から取り込んだ6,646レコード（曜日時限あり6,035、時限なし611、7限8、土曜85）と、2026年度入学生向け学生便覧の卒業要件22学科、学年暦3種が入っています。</p><div class="grid2"><div class="pcard"><h3>入っているもの</h3><p>90分1〜7時限、所属で絞れる追加シート、半期15回の出欠記録、公式シラバスへの導線、履修登録プラン。</p></div><div class="pcard"><h3>まだ無いもの</h3><p>授業計画の内容・成績評価・教科書は公式シラバスに接続できず0件です。ログイン・口コミ・友だち・同期は大学ごとの分離確認まで停止し、マップは公式校舎配置図への導線に留めています。</p></div></div></section>
+      <section class="below"><h2>名城生のミカタ</h2><p class="sub">名城大学10学部22学科の公式授業時間割表2026年度から取り込んだ6,646レコード（曜日時限あり6,035、時限なし611、7限8、土曜85）と、2026年度入学生向け学生便覧の卒業要件22学科、学年暦3種が入っています。</p><div class="grid2"><div class="pcard"><h3>入っているもの</h3><p>90分1〜7時限、所属で絞れる追加シート、半期15回の出欠記録、公式シラバスへの導線、履修登録プラン。</p></div><div class="pcard"><h3>まだ無いもの</h3><p>授業計画の内容・成績評価・教科書は公式シラバスに接続できず0件です。マップは公式校舎配置図への導線に留めています。</p></div></div></section>
 
       
     </div>
@@ -6994,16 +7006,65 @@ window.__loadScriptOnce = function(src){
       var DAYS = ["月","火","水","木","金","土"];
       /* 今日は実時計（端末の日時）で判定する。月–土は 0–5、日曜は -1（今日なし） */
       var TODAY_IDX = (function(){ var d = new Date().getDay(); return (d >= 1 && d <= 6) ? d - 1 : -1; })();
-      /* 今週の週数：その学期の授業開始日（公式学年暦）を第1週の起点として、7日ごとに数える（開始曜日が週途中でも各曜日の第N回と一致する） */
       var TERM_STARTS = { spring: "2026-04-10", autumn: "2026-09-17" };
+      /* 今週の週数（2026-12-29 全大学共通修正：公式学年暦の「授業週」だけを数える）。
+         学期開始日を起点とする7日ブロックのうち、そのキャンパスの学年暦で授業日が
+         1日でもある週だけを数える。丸ごと休業の週は数えないが、休業が週途中から
+         始まっても授業日が残る週は数える。学期終了後は最終の授業週で止まる。
+         授業日判定：暦（__MJ_CALS）に載る日はその区分（class のみ授業日）、
+         載らない日は学期範囲内の日曜以外を授業日とする（classify と同じ模型。
+         祝日講義日は暦に class として載っているので拾える）。
+         暦データが無いキャンパス（薬学部4〜6年次 yagoto_none 等）は従来計算に落とす。 */
+      function mjIsClassDayStr(ds, key){
+        var cal = (window.__MJ_CALS || {})[key];
+        if (!cal) return null;
+        var ev = cal[ds];
+        if (ev) return ev[0] === "class";
+        var p = ds.split("-");
+        return new Date(+p[0], +p[1] - 1, +p[2]).getDay() !== 0;
+      }
       function curWeekFor(term){
-        var __rs = (window.__MJ_CAL_RANGES||{})[window.__mjCalKey?window.__mjCalKey():"tempaku_dome"]; var s = (__rs && __rs[term==="spring"?0:1]) ? __rs[term==="spring"?0:1][0] : (TERM_STARTS[term] || TERM_STARTS[TT_TERM]);
+        var key = window.__mjCalKey ? window.__mjCalKey() : "tempaku_dome";
+        var __rs = (window.__MJ_CAL_RANGES || {})[key];
+        var rng = (__rs && __rs[term === "spring" ? 0 : 1]) ? __rs[term === "spring" ? 0 : 1] : null;
+        var s = rng ? rng[0] : (TERM_STARTS[term] || TERM_STARTS[TT_TERM]);
         if (!s) return 8;
         var p = s.split("-");
         var st = new Date(+p[0], +p[1] - 1, +p[2]);
         var nw = new Date();
         var td = new Date(nw.getFullYear(), nw.getMonth(), nw.getDate());
-        var w = Math.floor(Math.round((td - st) / 86400000) / 7) + 1;
+        if (td < st) return 1;
+        var cal = (window.__MJ_CALS || {})[key];
+        if (!cal || !rng){
+          var w0 = Math.floor(Math.round((td - st) / 86400000) / 7) + 1;
+          return w0 < 1 ? 1 : w0;
+        }
+        var ep = rng[1].split("-");
+        var en = new Date(+ep[0], +ep[1] - 1, +ep[2]);
+        var last = td > en ? en : td;
+        var nBlocks = Math.floor(Math.round((last - st) / 86400000) / 7) + 1;
+        var wk = 0;
+        for (var b = 0; b < nBlocks; b++){
+          var has = false;
+          for (var d7 = 0; d7 < 7; d7++){
+            var dd = new Date(st.getFullYear(), st.getMonth(), st.getDate() + b * 7 + d7);
+            if (dd < st || dd > en) continue;
+            var ds = dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0");
+            if (mjIsClassDayStr(ds, key)){ has = true; break; }
+          }
+          if (has) wk++;
+        }
+        return wk < 1 ? 1 : wk;
+      }
+      /* 科目ごとの週数：その科目の授業計画の回数を超えて表示しない
+         （全14回の科目に「15週目」と出る不具合の修正）。計画が未読込で
+         回数が分からない場合は上限なし。通年科目はこの学期分の回数で切る。 */
+      function curWeekCappedFor(c){
+        var w = curWeekFor(c.term);
+        var n = 0;
+        try { n = sessionItems(c).length; } catch (e) { n = 0; }
+        try { var __ar = annualRange(c); if (__ar) n = __ar.to - __ar.from; } catch (e) {}
+        if (n > 0 && w > n) w = n;
         return w < 1 ? 1 : w;
       }
       var CUR_WEEK = 8; /* 旧互換のための残置。実際の週判定は curWeekFor(c.term) */
@@ -7422,7 +7483,7 @@ window.__loadScriptOnce = function(src){
         var slots = offeringSlots(c);
         if (!slots.length) return si;               /* オンデマンド等: 計画項目を開催として扱う */
         if (planConf(c) === "rule") return si;      /* 対応が規則として立つ科目は計画回数＝開催数 */
-        return Math.min(curWeekFor(c.term), 16) * slots.length;   /* 未確定: 経過した開催のみ。学期は最大16週として上限を切る（未来や終了後を推測で作らない） */
+        return Math.min(curWeekCappedFor(c), 16) * slots.length;   /* 未確定: 経過した開催のみ。週数は授業週ベース＋計画回数で上限を切る（未来や終了後を推測で作らない） */
       }
       /* 名城大学 2026年度の全学休講日（大学発行の学年暦で確認済み）。
          祝日は授業実施日が多い（4/29・7/20・10/12・11/23 は授業日）ため、一般の祝日表は使わない。
@@ -7576,14 +7637,32 @@ window.__loadScriptOnce = function(src){
       var geoMsg = "";        /* 設定画面に出す理由メッセージ（許可拒否など） */
       var geoPerCourse = {}; /* code -> bool */
       var geoAutos = [];     /* 旧モック時代の自動表示用（互換のため残置。新規の自動記録は sessState に直接書く） */
-      /* 名城大学 天白キャンパス（）の概略座標と判定半径。
-         座標はキャンパス中心の概略値で、精密な測量値ではない。 */
-      var GEO_CAMPUS = { lat: 35.1356, lon: 136.9761, radiusM: 550 }; /* 名城大学 天白キャンパス中心の概略値（名古屋市天白区塩釜口1-501、公開地図値）。建物ごとの精密座標は未整備のため、判定は3キャンパスの中心円の和集合で行う（実機未検証） */
+      /* 名城大学3キャンパスの確定座標と判定半径（2026-12-29 照合）。
+         座標は各キャンパスの公式住所を、国土地理院アドレス検索と地図サービス
+         （FULL_ADDRESS 一致）の2系統でジオコードし、相互一致を確認した中心値。
+         天白: 名古屋市天白区塩釜口一丁目501番地（2系統の開き32m）／
+         八事: 名古屋市天白区八事山150番地（同13m）／
+         ナゴヤドーム前: 名古屋市東区矢田南四丁目102番9（国土地理院は丁目代表点
+         のため番地一致側を採用。OSM の校舎ポリゴン中心とも32mで一致）。
+         半径は OSM のキャンパス敷地ポリゴン実測（中心からの最大距離:
+         天白306m / 八事127m / ドーム前126m）を覆う値に余裕を持たせたもの。
+         判定は3キャンパスの中心円の和集合で行う（実機未検証）。 */
+      var GEO_CAMPUS = { lat: 35.135879, lon: 136.976365, radiusM: 400 }; /* 天白キャンパス中心（確定値） */
       var GEO_BLDGS = [
-        { bldg: "天白", lat: 35.1356, lon: 136.9761, r: 650 },
-        { bldg: "八事", lat: 35.1400, lon: 136.9750, r: 550 },
-        { bldg: "ナゴヤドーム前", lat: 35.1845, lon: 136.9465, r: 500 }
+        { bldg: "天白", lat: 35.135879, lon: 136.976365, r: 400 },
+        { bldg: "八事", lat: 35.136850, lon: 136.968393, r: 250 },
+        { bldg: "ナゴヤドーム前", lat: 35.189393, lon: 136.944069, r: 250 }
       ];
+      /* 2026-12-29 復旧: 移植時に定義だけ落ちていた距離ヘルパー（呼び出し側
+         4か所は残っていたため、この間 geoOnCampusAt 等は実行時エラーに
+         なっていた）。移植元の実働モジュールの定義をそのまま復旧。 */
+      function geoDistanceM(lat1, lon1, lat2, lon2){
+        var R = 6371000, rad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return 2 * R * Math.asin(Math.sqrt(a));
+      }
       function geoOnCampusAt(lat, lon){
         if (geoDistanceM(lat, lon, GEO_CAMPUS.lat, GEO_CAMPUS.lon) <= GEO_CAMPUS.radiusM) return true;
         for (var i = 0; i < GEO_BLDGS.length; i++){
@@ -7624,7 +7703,7 @@ window.__loadScriptOnce = function(src){
         var slots = offeringSlots(c);
         if (!slots.length || !TERM_STARTS[c.term]) return -1;
         var __r2=(window.__MJ_CAL_RANGES||{})[window.__mjCalKey()]; var base = parseDateStr((__r2&&__r2[c.term==="spring"?0:1])?__r2[c.term==="spring"?0:1][0]:TERM_STARTS[c.term]); if (!base) return -1;
-        var wk = curWeekFor(c.term);
+        var wk = curWeekCappedFor(c);
         for (var mi = 0; mi < 40 * slots.length; mi++){
           var d = meetingDate(c, mi); if (!d) return -1;
           var w = Math.floor((d.getTime() - base.getTime()) / 6048e5) + 1;
@@ -8340,10 +8419,11 @@ window.__loadScriptOnce = function(src){
          （maybeAutoRecordAttendance）は全方式で完全に同一。座標は
          判定にだけ使い、保存も送信もしない（B案のまま）。 ---------- */
       var CAMPUS_FENCES = [
-        /* 名城3キャンパスの中心円（判定エリアより広めに取る。概略座標・実機未検証） */
-        { id: "tenpaku", lat: 35.1356,  lon: 136.9761,  radiusM: 800 },
-        { id: "yagoto",   lat: 35.1400, lon: 136.9750, radiusM: 700 },
-        { id: "dome",   lat: 35.1845, lon: 136.9465, radiusM: 650 }
+        /* 名城3キャンパスの中心円（判定エリアより広めに取る。中心は公式住所から
+           確定した GEO_BLDGS と同一・2026-12-29 照合。実機未検証） */
+        { id: "tenpaku", lat: 35.135879, lon: 136.976365, radiusM: 550 },
+        { id: "yagoto",  lat: 35.136850, lon: 136.968393, radiusM: 400 },
+        { id: "dome",    lat: 35.189393, lon: 136.944069, radiusM: 400 }
       ];
       var nativeGeoWatcherId = null;   /* Android watcher の id（従来どおり） */
       var nativeGeoStarting = false;
@@ -8564,12 +8644,15 @@ window.__loadScriptOnce = function(src){
       /* ---------- map: attendance zone + own position (Batch 26) ----------
          位置情報の用途は、出欠の自動記録と「出席圏内かどうか」の表示だけ。
          追跡・履歴・位置共有はしない。座標はメモリ上だけに保持し、保存・
-         送信は一切しない（従来方針どおり）。公式マップ画像は模式図のため
-         ピンの位置は目安。投影の対応付け：画像の範囲を天白キャンパス周辺
-         の緯度経度ボックス（lat 35.1300–35.1410 / lon 136.9700–136.9820、
-         約1km四方）とみなす等角投影。ボックスは、350m 判定円（直径700m）
-         が画像内に収まる大きさにした（約543m四方では円がはみ出す）。
-         キャンパス中心 GEO_CAMPUS は画像中央（50%, 50%）に対応する。 */
+         送信は一切しない（従来方針どおり）。2026-12-29 に公式イラスト
+         マップ3枚（天白・八事・ナゴヤドーム前、BUILD-LOG §20）を採用
+         したが、イラストマップは実縮尺の地理図ではないため、ピン投影は
+         無効（MAP_GEO_BOX = 0..1）のままにしている（現在地ピンは状態
+         表示のみ）。実縮尺の地図画像を採用する際の投影の対応付けは、
+         確定した天白キャンパス中心 GEO_CAMPUS (35.135879, 136.976365) を
+         画像中央（50%, 50%）とし、画像の範囲を lat 35.130379–35.141379 /
+         lon 136.970365–136.982365（約1.1km四方、半径400mの判定円＝直径
+         800mが収まる大きさ）とみなす等角投影とする。 */
       var MAP_GEO_BOX = { latMin: 0, latMax: 1, lonMin: 0, lonMax: 1 };
       var geoLastLat = null, geoLastLon = null; /* 直近の実測（メモリのみ・保存しない） */
       var geoLastAccuracy = null; /* 直近の実測の精度(m)。250超は表示専用（出席判定に使わない） */
@@ -8638,7 +8721,7 @@ window.__loadScriptOnce = function(src){
         if (st){
           st.textContent =
             (state === "denied" || (state === "off" && geoPermDenied)) ? "位置情報の許可がないため、現在地を表示できません。" :
-            state === "off" ? "位置情報による現在地表示と出欠の自動記録は未対応です。" :
+            state === "off" ? "位置情報による現在地表示と出欠の自動記録はオフになっています。" :
             state === "nofix" ? (geoFixFailed ? "位置情報を取得できませんでした。マップを開き直すと再試行します。" : "位置情報未取得です。") :
             state === "far" ? "現在地はマップの範囲外です（出席圏外）。ピンは最寄りの端に表示しています。" :
             (typeof geoLastAccuracy === "number" && geoLastAccuracy > 250) ? "現在地はおおよその位置です（精度が低いため出席判定には使いません）。" :
@@ -8919,7 +9002,7 @@ window.__loadScriptOnce = function(src){
           ? (affiliationIsSet(profile)
               ? profile.faculty + " " + profile.dept + " " + profile.year + "年 ・ 後期 ・ " + profile.campus + "キャンパス"
               : "学部・学科・学年は未設定です")
-          : "所属と名前はこの端末に保存されます（ログインは停止中）";
+          : "所属と名前はこの端末に保存されます";
         var bio = document.getElementById("me-bio"); if (bio) bio.textContent = profile.bio || "";
         var cl = document.getElementById("me-campus-label"); if (cl) cl.textContent = "名城大学 " + profile.campus + "キャンパス";
       }
@@ -9634,21 +9717,33 @@ window.__loadScriptOnce = function(src){
          future nursing courses. Switching never touches mapCtx. */
       var mapCampus = "yotsuya";
       function setMapCampus(which){
-        mapCampus = (which === "mejiro") ? "mejiro" : "yotsuya";
-        var isM = mapCampus === "mejiro";
-        var py = document.getElementById("map-pane-yotsuya");
-        var pm = document.getElementById("map-pane-mejiro");
-        if (py) py.hidden = isM;
-        if (pm) pm.hidden = !isM;
-        var by = document.getElementById("map-campus-yotsuya");
-        var bm = document.getElementById("map-campus-mejiro");
-        if (by){ by.classList.toggle("on", !isM); by.setAttribute("aria-pressed", isM ? "false" : "true"); }
-        if (bm){ bm.classList.toggle("on", isM); bm.setAttribute("aria-pressed", isM ? "true" : "false"); }
+        mapCampus = (which === "mejiro" || which === "dome") ? which : "yotsuya";
+        [["yotsuya","map-pane-yotsuya","map-campus-yotsuya"],
+         ["mejiro","map-pane-mejiro","map-campus-mejiro"],
+         ["dome","map-pane-dome","map-campus-dome"]].forEach(function(cfg){
+          var pn = document.getElementById(cfg[1]); if (pn) pn.hidden = mapCampus !== cfg[0];
+          var bt = document.getElementById(cfg[2]);
+          if (bt){ var on = mapCampus === cfg[0]; bt.classList.toggle("on", on); bt.setAttribute("aria-pressed", on ? "true" : "false"); }
+        });
         var sc = document.querySelector("#sheet-map .screen");
         if (sc) sc.scrollTop = 0;
       }
       var mejiroSel = null; /* "m1" | "m2" | null */
-      var MEJIRO_INFO = {};
+      var MEJIRO_INFO = {
+        m1: "<b>新1号館</b> ― 八事キャンパスの東側にある塔状の建物です。地図上で枠表示されています。",
+        m2: "<b>新2号館</b> ― 八事キャンパスの中央・西寄りの建物です。地図上で枠表示されています。",
+        m3: "<b>新3号館</b> ― 八事キャンパスの北側、屋根に Meijo の文字がある建物です。地図上で枠表示されています。",
+        m4: "<b>7号館</b> ― 八事キャンパスの北西側、新2号館の奥にある建物です。地図上で枠表示されています。",
+        m5: "<b>体育館</b> ― 八事キャンパスの北側、新3号館の西隣にある建物です。地図上で枠表示されています。",
+        m6: "<b>学生会館（城薬ホール）</b> ― 八事キャンパスの南西側にある建物です。地図上で枠表示されています。"
+      };
+      var DOME_INFO = {
+        d1: "<b>東館</b> ― ナゴヤドーム前キャンパスの北西側の建物です。地図上で枠表示されています。",
+        d2: "<b>南館</b> ― ナゴヤドーム前キャンパスの北東側にある高い建物です。地図上で枠表示されています。",
+        d3: "<b>北館</b> ― ナゴヤドーム前キャンパスの西側の建物です。教室記号は DN です。地図上で枠表示されています。",
+        d4: "<b>西館</b> ― ナゴヤドーム前キャンパスの南側の建物です。教室記号は DW です。地図上で枠表示されています。",
+        d5: "<b>メインゲート</b> ― ナゴヤドーム前キャンパス南側の入口です。地図上で枠表示されています。"
+      };
       function setMejiroBldg(key){
         mejiroSel = (mejiroSel === key) ? null : key;
         document.querySelectorAll("#map-stage-mejiro .map-hl").forEach(function(g){
@@ -9660,7 +9755,7 @@ window.__loadScriptOnce = function(src){
         var st = document.getElementById("map-mejiro-status");
         if (st){
           if (mejiroSel && MEJIRO_INFO[mejiroSel]) st.innerHTML = MEJIRO_INFO[mejiroSel];
-          else st.textContent = "建物の位置は上の公式校舎配置図で確認してください。";
+          else st.textContent = "建物をタップすると、地図上で枠表示されます。";
         }
       }
 
@@ -9670,6 +9765,36 @@ window.__loadScriptOnce = function(src){
          area scrolls. On open it scrolls so the blinking building is centred.
          Works for whichever campus stage is passed in (天白／八事). */
       var mapZoom = 2.2;
+      var domeSel = null, tabDomeSel = null;
+      function setDomeBldg(key){
+        domeSel = (domeSel === key) ? null : key;
+        document.querySelectorAll("#map-stage-dome .map-hl").forEach(function(g){
+          g.classList.toggle("hit", g.getAttribute("data-dbldg") === domeSel);
+        });
+        document.querySelectorAll("#map-dome-bldgs [data-dbldg-btn]").forEach(function(b){
+          b.classList.toggle("on", b.getAttribute("data-dbldg-btn") === domeSel);
+        });
+        var st = document.getElementById("map-dome-status");
+        if (st){
+          if (domeSel && DOME_INFO[domeSel]) st.innerHTML = DOME_INFO[domeSel];
+          else st.textContent = "建物をタップすると、地図上で枠表示されます。";
+        }
+      }
+      function setTabDomeBldg(key){
+        tabDomeSel = (tabDomeSel === key) ? null : key;
+        document.querySelectorAll("#tabmap-stage-dome .map-hl").forEach(function(g){
+          g.classList.toggle("hit", g.getAttribute("data-dbldg") === tabDomeSel);
+        });
+        document.querySelectorAll("#tabmap-dome-bldgs [data-tdbldg-btn]").forEach(function(b){
+          b.classList.toggle("on", b.getAttribute("data-tdbldg-btn") === tabDomeSel);
+        });
+        var st = document.getElementById("tabmap-dome-status");
+        if (st){
+          if (tabDomeSel && DOME_INFO[tabDomeSel]) st.innerHTML = DOME_INFO[tabDomeSel];
+          else st.textContent = "建物をタップすると、地図上で枠表示されます。";
+        }
+      }
+
       function applyMapZoom(){
         var cl = document.querySelector("#map-full-slot .map-stage");
         if (cl) cl.style.width = Math.round(mapZoom * 100) + "%";
@@ -9683,7 +9808,7 @@ window.__loadScriptOnce = function(src){
         cl.removeAttribute("id");
         slot.appendChild(cl);
         var ttl = document.getElementById("map-full-ttl");
-        if (ttl) ttl.textContent = (st.id === "map-stage-mejiro") ? "八事キャンパス（拡大）" : "キャンパスマップ（拡大）";
+        if (ttl) ttl.textContent = (st.id === "map-stage-mejiro") ? "八事キャンパス（拡大）" : (st.id === "map-stage-dome") ? "ナゴヤドーム前キャンパス（拡大）" : "キャンパスマップ（拡大）";
         document.getElementById("map-full").classList.add("on");
         applyMapZoom();
         var pan = document.getElementById("map-pan");
@@ -9700,10 +9825,17 @@ window.__loadScriptOnce = function(src){
         if (open) open.addEventListener("click", function(){ openMapFull(document.getElementById("map-stage")); });
         var openM = document.getElementById("map-zoom-open-mejiro");
         if (openM) openM.addEventListener("click", function(){ openMapFull(document.getElementById("map-stage-mejiro")); });
+        var openD = document.getElementById("map-zoom-open-dome");
+        if (openD) openD.addEventListener("click", function(){ openMapFull(document.getElementById("map-stage-dome")); });
+        document.querySelectorAll("#map-dome-bldgs [data-dbldg-btn]").forEach(function(b){
+          b.addEventListener("click", function(){ setDomeBldg(b.getAttribute("data-dbldg-btn")); });
+        });
         var cy = document.getElementById("map-campus-yotsuya");
         if (cy) cy.addEventListener("click", function(){ setMapCampus("yotsuya"); });
         var cm = document.getElementById("map-campus-mejiro");
         if (cm) cm.addEventListener("click", function(){ setMapCampus("mejiro"); });
+        var cd = document.getElementById("map-campus-dome");
+        if (cd) cd.addEventListener("click", function(){ setMapCampus("dome"); });
         document.querySelectorAll("#map-mejiro-bldgs [data-mbldg-btn]").forEach(function(b){
           b.addEventListener("click", function(){ setMejiroBldg(b.getAttribute("data-mbldg-btn")); });
         });
@@ -10341,7 +10473,7 @@ function __splitGrading(rows){
           }
           var sessTotal = items.filter(function(x){ return x.kind === "s"; }).length;
           var slotsN = offeringSlots(c).length;
-          var wkNow = curWeekFor(c.term);
+          var wkNow = curWeekCappedFor(c);
           var ord = (__pr ? __pr.from : 0) - 1; var curPart = null;
           /* 今週の回の判定（2026-12-07）：週番号＝回数とは決め打ちせず、学期開始日・
              その授業の曜日・全学休講日（NO_CLASS_DATES）と冬季休業を除いて、実際に
@@ -10466,7 +10598,7 @@ function __splitGrading(rows){
           '</ul>' +
           courseSchedHTML(c) +
           window.__mjDetailPanel(c) + '<div class="panel"><div class="ph">成績評価</div>'+(gradHtml||'<p class="src-note">アプリにまだ入っていません。上の公式シラバスで確認してください。</p>')+'</div>' +
-          '<div class="panel"><div class="ph">授業計画 <span class="weekpill">'+curWeekFor(c.term)+'週目</span></div>'+planHtml+
+          '<div class="panel"><div class="ph">授業計画 <span class="weekpill">'+curWeekCappedFor(c)+'週目</span></div>'+planHtml+
             (geoAutos.some(function(d){ return d.code===code; }) ? '<p class="src-note" style="margin-top:10px;line-height:1.75"><b>天白で自動</b>＝天白キャンパスにいた記録で埋まった回<br>違ったらその回をタップで修正（本人記録が優先）<br>確定は不要</p>' : '') +
             '<p class="src-note" style="margin-top:8px">'+window.__mjPlanNote(c) + ' 各回をタップすると、その回だけの出欠を記録できます。</p>' + (planConf(c) === 'unresolved' ? '<p class="src-note" style="margin-top:8px">この科目はシラバスの記載形式のため、授業内容と開催回の対応が確定していません。出欠は開催順に記録されます。</p>' : '') + '</div>' +
           (function(){
@@ -11003,7 +11135,7 @@ function __splitGrading(rows){
         var p = PERIODS[c.period-1] || { s:"", e:"" };
         var html = '<div class="course-hero" style="background:'+resBg(c)+';color:'+resInk(c)+'"><div class="en">'+esc(c.en)+'</div><h2>'+esc(dispTitle(c))+(window.__catChip?window.__catChip(c):'')+'</h2>' +
           '<p style="margin:8px 0 0;font-size:12.5px;opacity:.92">'+(c.period===8 ? '曜日・時限なし（集中・実習など）' : (c.day < 0 || c.period < 1) ? '曜日時限未定' : DAYS[c.day]+c.period+'限（'+p.s+'–'+p.e+'）') +'・'+esc(c.room)+' ・ '+(annualOf(c) ? '通年全'+annualOf(c).total+'回（この学期は'+total+'回）' : (total?'全'+total+'回':'回数は未確定'))+'</p></div>';
-        html += '<p style="font-size:13px;line-height:1.7;margin:0 0 12px">出欠は自分で記録します。位置情報による自動記録は、3キャンパスの基準データが無いため未対応です。回をタップすると記録できます。</p>';
+        html += '<p style="font-size:13px;line-height:1.7;margin:0 0 12px">出欠は自分で記録します。位置情報による自動記録は、マイページの「出欠の自動記録」からオンにできます。回をタップすると記録できます。</p>';
         if (planConf(c) === 'unresolved') html += '<p style="font-size:12.5px;line-height:1.7;margin:0 0 12px">この科目はシラバスの記載形式のため、授業内容と開催回の対応が確定していません。出欠は開催日ごとに記録されます。</p>';
         html += '<div class="sem-sum">' +
           '<div class="ss-box"><div class="ss-v" style="color:#2e7d43">'+cnt.a+'</div><div class="ss-k">出席</div></div>' +
@@ -11305,8 +11437,41 @@ function __splitGrading(rows){
          cafeteria/shop list already triple-checked in this file); a facility
          tap highlights its building and names the floor. Anything the image
          does not locate (prayer room, nursery, guard stations…) is left out
-         rather than guessed — the tab says so under the lists. */
-      var TAB_BLDGS = [];
+         rather than guessed — the tab says so under the lists.
+         Meijo (2026-12-29, BUILD-LOG §20): the stages show the official
+         illustration maps Yasuhiro provided (Tenpaku / Yagoto / Nagoya Dome
+         Mae). Building overlays were placed from visual grounding of each
+         image's own labels and verified on overlay renders; the % boxes are
+         identical on the tab and sheet surfaces. Numeric TAB_BLDGS keys
+         ("6".."14") match the 号館 numbers in room codes; lecture buildings
+         and named buildings use dedicated keys (lecN/lecS/lecE/t75/r1..r4…)
+         and are NOT tied to room-code letters, because the official sources
+         disagree on the letter expansion (see the src-note in the tab). */
+      var TAB_BLDGS = [
+        ["lecN","共通講義棟北","キャンパス北側の講義棟"],
+        ["lecS","共通講義棟南","キャンパス西側の講義棟"],
+        ["lecE","共通講義棟東","キャンパス中央の講義棟"],
+        ["t75","タワー75","キャンパス中央のタワー"],
+        ["6","6号館","天白キャンパス"],
+        ["7","7号館","天白キャンパス"],
+        ["8","8号館","天白キャンパス"],
+        ["9","9号館","天白キャンパス"],
+        ["10","10号館","天白キャンパス"],
+        ["11","11号館","天白キャンパス"],
+        ["12","12号館","天白キャンパス"],
+        ["13","13号館","天白キャンパス"],
+        ["14","14号館","天白キャンパス"],
+        ["r1","研究実験棟I","キャンパス北側"],
+        ["r2","研究実験棟II","キャンパス南東側"],
+        ["r3","研究実験棟III","キャンパス東側"],
+        ["r4","研究実験棟IV","キャンパス東側"],
+        ["lib","附属図書館","タワー75の南側"],
+        ["honbu","本部棟","キャンパス南西側"],
+        ["gym","新体育館","キャンパス西側"],
+        ["arena","LIONS ARENA","キャンパス南西端"],
+        ["club","クラブハウス棟","LIONS ARENAの北側"],
+        ["koyu","校友会館","正門の南側"]
+      ];
       var TAB_FACS = [];
       var tabMapSelId = null;
       function tabChip(id, label, search){
@@ -11611,16 +11776,14 @@ function __splitGrading(rows){
       /* tab campus switcher (天白／八事) — independent of the sheet's */
       var tabMapCampus = "yotsuya";
       function setTabMapCampus(which){
-        tabMapCampus = (which === "mejiro") ? "mejiro" : "yotsuya";
-        var isM = tabMapCampus === "mejiro";
-        var py = document.getElementById("tabmap-pane-yotsuya");
-        var pm = document.getElementById("tabmap-pane-mejiro");
-        if (py) py.hidden = isM;
-        if (pm) pm.hidden = !isM;
-        var by = document.getElementById("tabmap-campus-yotsuya");
-        var bm = document.getElementById("tabmap-campus-mejiro");
-        if (by){ by.classList.toggle("on", !isM); by.setAttribute("aria-pressed", isM ? "false" : "true"); }
-        if (bm){ bm.classList.toggle("on", isM); bm.setAttribute("aria-pressed", isM ? "true" : "false"); }
+        tabMapCampus = (which === "mejiro" || which === "dome") ? which : "yotsuya";
+        [["yotsuya","tabmap-pane-yotsuya","tabmap-campus-yotsuya"],
+         ["mejiro","tabmap-pane-mejiro","tabmap-campus-mejiro"],
+         ["dome","tabmap-pane-dome","tabmap-campus-dome"]].forEach(function(cfg){
+          var pn = document.getElementById(cfg[1]); if (pn) pn.hidden = tabMapCampus !== cfg[0];
+          var bt = document.getElementById(cfg[2]);
+          if (bt){ var on = tabMapCampus === cfg[0]; bt.classList.toggle("on", on); bt.setAttribute("aria-pressed", on ? "true" : "false"); }
+        });
         var v = document.getElementById("view-map");
         if (v) v.scrollTop = 0;
       }
@@ -11636,7 +11799,7 @@ function __splitGrading(rows){
         var st = document.getElementById("tabmap-mejiro-status");
         if (st){
           if (tabMejiroSel && MEJIRO_INFO[tabMejiroSel]) st.innerHTML = MEJIRO_INFO[tabMejiroSel];
-          else st.textContent = "建物の位置は上の公式校舎配置図で確認してください。";
+          else st.textContent = "建物をタップすると、地図上で枠表示されます。";
         }
       }
       /* tab full-screen zoom — same pattern as the sheet's openMapFull,
@@ -11655,7 +11818,7 @@ function __splitGrading(rows){
         cl.removeAttribute("id");
         slot.appendChild(cl);
         var ttl = document.getElementById("tabmap-full-ttl");
-        if (ttl) ttl.textContent = (stageEl.id === "tabmap-stage-mejiro") ? "八事キャンパス（拡大）" : "キャンパスマップ（拡大）";
+        if (ttl) ttl.textContent = (stageEl.id === "tabmap-stage-mejiro") ? "八事キャンパス（拡大）" : (stageEl.id === "tabmap-stage-dome") ? "ナゴヤドーム前キャンパス（拡大）" : "キャンパスマップ（拡大）";
         document.getElementById("tabmap-full").classList.add("on");
         applyTabMapZoom();
         var pan = document.getElementById("tabmap-pan");
@@ -11672,10 +11835,17 @@ function __splitGrading(rows){
         if (cy) cy.addEventListener("click", function(){ setTabMapCampus("yotsuya"); });
         var cm = document.getElementById("tabmap-campus-mejiro");
         if (cm) cm.addEventListener("click", function(){ setTabMapCampus("mejiro"); });
+        var cd = document.getElementById("tabmap-campus-dome");
+        if (cd) cd.addEventListener("click", function(){ setTabMapCampus("dome"); });
         var zo = document.getElementById("tabmap-zoom-open");
         if (zo) zo.addEventListener("click", function(){ openTabMapFull(document.getElementById("tabmap-stage")); });
         var zom = document.getElementById("tabmap-zoom-open-mejiro");
         if (zom) zom.addEventListener("click", function(){ openTabMapFull(document.getElementById("tabmap-stage-mejiro")); });
+        var zod = document.getElementById("tabmap-zoom-open-dome");
+        if (zod) zod.addEventListener("click", function(){ openTabMapFull(document.getElementById("tabmap-stage-dome")); });
+        document.querySelectorAll("#tabmap-dome-bldgs [data-tdbldg-btn]").forEach(function(b){
+          b.addEventListener("click", function(){ setTabDomeBldg(b.getAttribute("data-tdbldg-btn")); });
+        });
         document.querySelectorAll("#tabmap-mejiro-bldgs [data-tmbldg-btn]").forEach(function(b){
           b.addEventListener("click", function(){ setTabMejiroBldg(b.getAttribute("data-tmbldg-btn")); });
         });
@@ -13140,7 +13310,9 @@ function __splitGrading(rows){
               ? "友だちリストの読み込みに失敗しました。通信環境を確認して、スイッチを押すと読み込み直します。"
               : (!friendsLoaded && window.__fbAccount
                 ? "友だちリストを読み込めていません。スイッチを押すと読み込み直します。"
-                : "時間割の共有も、ログインと大学ごとのデータ分離が用意できるまで停止しています。"))
+                : (window.__fbAccount
+                  ? "まだ友だちがいません。友だちを追加すると、ここで共有を切り替えられます。"
+                  : "時間割の共有はログインすると使えます。")))
             : (shareMaster
             ? "共有はオンです。友達ごとに「共有する／しない」は、友だちの行を開いた先の画面で一人ずつ切り替えられます。"
             : "いまは共有オフです。どの友達にも、あなたの時間割は表示されません。");
@@ -13673,7 +13845,7 @@ function __splitGrading(rows){
       function renderFriendSuggestions(box){
         if (!box) return;
         if (!window.__fbAccount){
-          box.innerHTML = '<p class="cand-none">友だちの検索・追加は、ログインと大学ごとのデータ分離が用意できるまで停止しています。</p>';
+          box.innerHTML = '<p class="cand-none">友だちの検索・追加はログインすると使えます。</p>';
           return;
         }
         if (SUGGESTIONS){ paintSuggestions(box, SUGGESTIONS); return; }
@@ -13809,7 +13981,7 @@ function __splitGrading(rows){
           });
           return;
         }
-        box.innerHTML = '<p class="cand-none">友だちの検索・追加は、ログインと大学ごとのデータ分離が用意できるまで停止しています。</p>';
+        box.innerHTML = '<p class="cand-none">友だちの検索・追加はログインすると使えます。</p>';
       }
       var friendIdGo = document.getElementById("friend-id-go");
       if (friendIdGo) friendIdGo.addEventListener("click", searchFriends);
@@ -14082,7 +14254,7 @@ function __splitGrading(rows){
           if (!FRIENDS.length){
             var p = document.createElement("p");
             p.className = "cand-none";
-            p.textContent = "友だち機能は、ログインと大学ごとのデータ分離が用意できるまで停止しています。";
+            p.textContent = "まだ友だちがいません。右上の＋ボタンから友だちを追加できます。";
             card.appendChild(p);
           }
           FRIENDS.forEach(function(f){ card.appendChild(buildFriendRow(f)); });
@@ -15678,269 +15850,6 @@ function __splitGrading(rows){
         document.getElementById("sheet-task").classList.remove("on");
         renderTasks(); refreshSched();
       });
-      /* ===== カレンダー連携（iCal URL 取込）2026-12-09 =====
-         公式学生ページ などの LMS が発行する個人用カレンダーエクスポートURL
-         （.ics フィード）を課題タブに貼ると、締切イベントが課題として
-         自動表示される（他大学の学生アプリで実績のある方式）。
-         ID・パスワード・トークンは一切扱わない。URL は端末内の
-         localStorage（アカウント別キー）にのみ保存し、サーバーへは
-         送らない（通信は貼られた URL への GET のみ）。
-         連携由来の課題は src:"ical" と feedUid を持ち、再取得のたびに
-         UID で突き合わせて丸ごと差し替える（完了状態と id は引き継ぐ）。
-         手入力の課題（src なし）には一切触れない。 */
-      var ICAL_LS_KEY = "mikata-ical-v1";
-      var ICAL_AUTO_MS = 60000; /* 自動更新の最小間隔（round47：課題タブを開くたび自動更新。連打・多重取得防止に前回試行から60秒だけ空ける） */
-      var icalBusy = false;
-      function icalStoreKey(){ return __fsUid ? ICAL_LS_KEY + "::" + __fsUid : ICAL_LS_KEY; }
-      function icalLoadCfg(){
-        try { var s = localStorage.getItem(icalStoreKey()); if (s){ var o = JSON.parse(s); if (o && typeof o.url === "string") return { url: o.url, last: o.last || 0, attempt: o.attempt || 0 }; } } catch (e) {}
-        return { url: "", last: 0, attempt: 0 };
-      }
-      function icalSaveCfg(o){ try { localStorage.setItem(icalStoreKey(), JSON.stringify(o)); } catch (e) {} }
-      function icalHttpPlugin(){
-        try {
-          var cap = window.Capacitor;
-          if (!cap) return null;
-          if (typeof cap.isNativePlatform === "function" && !cap.isNativePlatform()) return null;
-          if (!cap.Plugins || !cap.Plugins.CapacitorHttp) return null;
-          var p = cap.Plugins.CapacitorHttp;
-          if (typeof p.request !== "function") return null;
-          return p;
-        } catch (e) { return null; }
-      }
-      function icalFetchText(url){
-        var plugin = icalHttpPlugin();
-        if (plugin){
-          return plugin.request({ url: url, method: "GET" }).then(function(r){
-            if (!r || typeof r.status !== "number") throw new Error("bad response");
-            if (r.status < 200 || r.status >= 300) throw new Error("HTTP " + r.status);
-            if (typeof r.data === "string") return r.data;
-            return r.data == null ? "" : String(r.data);
-          });
-        }
-        return fetch(url, { credentials: "omit" }).then(function(r){
-          if (!r.ok) throw new Error("HTTP " + r.status);
-          return r.text();
-        });
-      }
-      function icalUnescapeText(s){
-        return String(s == null ? "" : s).replace(/\\n/gi, " ").replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\\\/g, "\\");
-      }
-      /* iCalendar の日時を ms に変換。Z は UTC、TZID 指定や浮動時刻は
-         端末のローカル時刻として解釈する（公式学生ページ の書き出しは通常 UTC）。
-         日付のみの場合はその日の 23:59 を締切として扱う。 */
-      function icalParseDT(v){
-        if (!v) return null;
-        v = String(v).trim();
-        var m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/);
-        if (m){
-          if (m[7]) return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
-          return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
-        }
-        m = v.match(/^(\d{4})(\d{2})(\d{2})$/);
-        if (m) return new Date(+m[1], +m[2] - 1, +m[3], 23, 59).getTime();
-        var d = Date.parse(v);
-        return isNaN(d) ? null : d;
-      }
-      function icalParseRRule(s){
-        var o = {};
-        String(s || "").split(";").forEach(function(kv){
-          var p = kv.split("="); if (p.length === 2) o[p[0].toUpperCase()] = p[1];
-        });
-        return o;
-      }
-      /* RRULE を [fromMs, toMs] の範囲で展開する（DAILY/WEEKLY/MONTHLY/
-         YEARLY、INTERVAL・COUNT・UNTIL に対応。BYDAY 等は未対応で、
-         その場合は開始曜日のまま繰り返す）。 */
-      function icalExpand(ev, fromMs, toMs){
-        var occ = [];
-        var rr = ev.rrule;
-        if (!rr || !rr.FREQ){ if (ev.start >= fromMs && ev.start <= toMs) occ.push(ev.start); return occ; }
-        var freq = String(rr.FREQ).toUpperCase();
-        if (["DAILY", "WEEKLY", "MONTHLY", "YEARLY"].indexOf(freq) < 0){ if (ev.start >= fromMs && ev.start <= toMs) occ.push(ev.start); return occ; }
-        var interval = Math.max(1, parseInt(rr.INTERVAL || "1", 10) || 1);
-        var count = rr.COUNT ? (parseInt(rr.COUNT, 10) || 0) : 0;
-        var until = rr.UNTIL ? icalParseDT(rr.UNTIL) : null;
-        var d0 = new Date(ev.start);
-        for (var step = 0; step < 400; step++){
-          if (count && step >= count) break;
-          var d = new Date(d0.getTime());
-          if (step > 0){
-            if (freq === "DAILY") d.setDate(d.getDate() + interval * step);
-            else if (freq === "WEEKLY") d.setDate(d.getDate() + 7 * interval * step);
-            else if (freq === "MONTHLY") d.setMonth(d.getMonth() + interval * step);
-            else d.setFullYear(d.getFullYear() + interval * step);
-          }
-          var ms = d.getTime();
-          if (until !== null && ms > until) break;
-          if (ms > toMs) break;
-          if (ms >= fromMs) occ.push(ms);
-          if (occ.length >= 120) break;
-        }
-        return occ;
-      }
-      function icalParse(text){
-        var raw = String(text || "").replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "").replace(/\r/g, "\n");
-        var lines = raw.split("\n");
-        var events = [], cur = null;
-        function flush(){
-          if (!cur) return;
-          var start = icalParseDT(cur.dtstart);
-          if (start !== null && cur.uid){
-            events.push({ uid: cur.uid, title: icalUnescapeText(cur.summary || "").trim() || "（無題の課題）", start: start, rrule: cur.rrule ? icalParseRRule(cur.rrule) : null, text: [cur.summary || "", cur.desc || "", cur.cats || ""].join("\n") });
-          }
-          cur = null;
-        }
-        lines.forEach(function(line){
-          if (line === "BEGIN:VEVENT"){ cur = { uid: "", summary: "", desc: "", cats: "", dtstart: "", rrule: "" }; return; }
-          if (line === "END:VEVENT"){ flush(); return; }
-          if (!cur) return;
-          var ci = line.indexOf(":");
-          if (ci < 0) return;
-          var name = line.slice(0, ci).split(";")[0].toUpperCase();
-          var val = line.slice(ci + 1);
-          if (name === "UID") cur.uid = val.trim();
-          else if (name === "SUMMARY") cur.summary = val;
-          else if (name === "DESCRIPTION") cur.desc = val;
-          else if (name === "CATEGORIES") cur.cats = val;
-          else if (name === "DTSTART") cur.dtstart = val;
-          else if (name === "RRULE") cur.rrule = val;
-        });
-        flush();
-        return events;
-      }
-      /* SUMMARY / DESCRIPTION / CATEGORIES の中に時間割の科目名が
-         含まれていれば、その授業に紐付ける（最長一致を優先）。 */
-      function icalMatchCourse(text){
-        var best = null;
-        try {
-          IN_TT.forEach(function(code){
-            var c = byCode(code);
-            if (!c) return;
-            var title = dispTitle(c);
-            if (title && text.indexOf(title) >= 0 && (!best || title.length > best.name.length)) best = { name: title, code: code };
-          });
-        } catch (e) {}
-        return best;
-      }
-      function icalApplyEvents(events){
-        var now = Date.now();
-        var fromMs = now - 45 * 86400000, toMs = now + 240 * 86400000;
-        var prev = {};
-        tasks.forEach(function(t){ if (t.src === "ical" && t.feedUid) prev[t.feedUid] = t; });
-        var seen = {}, fresh = [];
-        events.forEach(function(ev){
-          icalExpand(ev, fromMs, toMs).forEach(function(ms){
-            var key = ev.rrule ? ev.uid + "@" + ms : ev.uid;
-            if (seen[key]) return;
-            seen[key] = 1;
-            var old = prev[key];
-            var m = icalMatchCourse(ev.text);
-            var title = ev.title;
-            if (m && title.indexOf(m.name) === 0){
-              var stripped = title.slice(m.name.length).replace(/^[\s:：・\-ー―]+/, "");
-              if (stripped) title = stripped;
-            }
-            fresh.push({ id: old ? old.id : taskSeq++, title: title, course: m ? m.name : "", courseCode: m ? m.code : "", category: "task", due: ms, done: old ? !!old.done : false, todayPick: old ? !!old.todayPick : false, memo: "", color: "normal", remindKind: "none", remindAt: null, remindLabel: "", src: "ical", feedUid: key });
-          });
-        });
-        tasks = tasks.filter(function(t){ return t.src !== "ical"; }).concat(fresh);
-        return fresh.length;
-      }
-      function icalSetMsg(msg){ var el = document.getElementById("ical-msg"); if (el) el.textContent = msg || ""; }
-      function icalSyncUi(){
-        var cfg = icalLoadCfg();
-        var inp = document.getElementById("ical-url");
-        if (inp && document.activeElement !== inp) inp.value = cfg.url || "";
-        var rm = document.getElementById("ical-remove"); if (rm) rm.hidden = !cfg.url;
-        var card = document.getElementById("ical-card");
-        if (card) {
-          card.classList.toggle("linked", !!cfg.url);
-          /* 連携済みで課題が取り込めたらカードは課題タブの一番下へ
-             （round47 本人指示：実際の課題を先に見せる）。未連携・
-             取り込み0件（エラー確認が要る状態）は従来どおり上部。
-             DOM 移動のみでリスナーは保持される。 */
-          var imported = false;
-          try { imported = tasks.some(function(t){ return t.src === "ical"; }); } catch (e) {}
-          var view = document.getElementById("view-task");
-          var trem = document.getElementById("trem-card");
-          if (view && cfg.url && imported) {
-            if (card.parentNode !== view || card !== view.lastElementChild) view.appendChild(card);
-          } else if (view && trem && card.parentNode === view && trem.parentNode === view) {
-            if (card.nextElementSibling !== document.getElementById("trem-style") && card.nextElementSibling !== trem) {
-              view.insertBefore(card, document.getElementById("trem-style") || trem);
-            }
-          }
-        }
-      }
-      function icalRefresh(manual){
-        var cfg = icalLoadCfg();
-        if (!cfg.url){ if (manual) icalSetMsg("先にカレンダーのURLを貼り付けてください。"); return; }
-        if (icalBusy) return;
-        icalBusy = true;
-        cfg.attempt = Date.now();
-        icalSaveCfg(cfg);
-        icalFetchText(cfg.url).then(function(text){
-          if (!/BEGIN:VCALENDAR/.test(text)) throw new Error("not-ical");
-          var n = icalApplyEvents(icalParse(text));
-          cfg.last = Date.now();
-          icalSaveCfg(cfg);
-          if (typeof __save === "function") __save();
-          renderTasks(); refreshSched(); syncTaskNotifs();
-          if (manual && !n) icalSetMsg("締切イベントは見つかりませんでした。エクスポートの期間やURLを確認してください。");
-          else if (manual) icalSetMsg("");
-        }).catch(function(){
-          if (manual) icalSetMsg("取得できませんでした。URLが正しいか、通信環境を確認してください。Web版ではブラウザの制限で取得できないことがあります。その場合はアプリ版でお試しください。");
-        }).then(function(){ icalBusy = false; icalSyncUi(); });
-      }
-      /* 自動更新：起動時と課題タブ表示時に呼ばれる（round47：手動更新
-         ボタンは廃止し、課題タブを開くたび自動で取り込む）。前回の試行
-         （成功・失敗とも）から ICAL_AUTO_MS（60秒）以上経っていなければ
-         何もしない。自動更新はメッセージを一切出さない（失敗しても
-         静かに諦める。連携直後の保存時だけ結果・エラーを表示する）。 */
-      function icalAutoRefresh(){
-        var cfg = icalLoadCfg();
-        if (!cfg.url || icalBusy) return;
-        var lastTry = Math.max(cfg.last || 0, cfg.attempt || 0);
-        if (Date.now() - lastTry <= ICAL_AUTO_MS) return;
-        icalRefresh(false);
-      }
-      function icalOnTaskViewOpen(){
-        icalSyncUi();
-        icalAutoRefresh();
-      }
-      (function(){
-        var toggle = document.getElementById("ical-toggle");
-        var body = document.getElementById("ical-body");
-        if (toggle && body) toggle.addEventListener("click", function(){
-          body.hidden = !body.hidden;
-          toggle.classList.toggle("open", !body.hidden);
-          toggle.setAttribute("aria-expanded", body.hidden ? "false" : "true");
-          if (!body.hidden) icalSyncUi();
-        });
-        var save = document.getElementById("ical-save");
-        if (save) save.addEventListener("click", function(){
-          var inp = document.getElementById("ical-url");
-          var url = inp ? inp.value.trim() : "";
-          if (!url){ icalSetMsg("URLを入力してください。"); return; }
-          if (!/^https?:\/\/.+/i.test(url) || url.indexOf(" ") >= 0){ icalSetMsg("URLの形式が正しくありません。公式システムのカレンダー（名城での取得方法は未確認）エクスポートで取得したURLを、そのまま貼り付けてください。"); return; }
-          var cfg = icalLoadCfg(); cfg.url = url; cfg.last = 0; icalSaveCfg(cfg);
-          icalSyncUi();
-          icalRefresh(true);
-        });
-        var rm = document.getElementById("ical-remove");
-        if (rm) rm.addEventListener("click", function(){
-          icalSaveCfg({ url: "", last: 0 });
-          tasks = tasks.filter(function(t){ return t.src !== "ical"; });
-          if (typeof __save === "function") __save();
-          renderTasks(); refreshSched(); syncTaskNotifs();
-          icalSetMsg("");
-          icalSyncUi();
-        });
-        /* 起動時：保存済みURLがあり、前回取得から時間が経っていれば静かに更新する */
-        setTimeout(function(){ icalAutoRefresh(); }, 5000);
-      })();
-
       /* 長押しメニュー（課題B2）のボタン処理 */
       document.getElementById("taskmenu-edit").addEventListener("click", function(){
         if (taskMenuId === null) return;
@@ -16100,7 +16009,7 @@ function __splitGrading(rows){
         if (id === "view-syl"){ try { __ensureLight().catch(function(){}); } catch(e){} try { renderSyl(); } catch(e){} }
         if (id === "view-reg"){ try { if (window.__ensureRegplan) window.__ensureRegplan().catch(function(){}); } catch(e){} }
         if (id === "view-review"){ try { __ensureLight().catch(function(){}); } catch(e){} }
-        if (id === "view-task"){ try { __ensureLight().catch(function(){}); } catch(e){} try { icalOnTaskViewOpen(); } catch(e){} try { taskRemindSyncUi(); } catch(e){} }
+        if (id === "view-task"){ try { __ensureLight().catch(function(){}); } catch(e){} try { taskRemindSyncUi(); } catch(e){} }
         layoutTabPill();
       }
       document.querySelectorAll(".tabbar button").forEach(function(b){
@@ -16841,7 +16750,7 @@ function __splitGrading(rows){
         if (tab !== "all" && years.indexOf(tab) < 0) tab = "all";
         var list = (tab === "all") ? all.slice() : all.filter(function(r){ return r.year === tab; });
         var h = '<div class="acard crv-sec" id="creview-sec"><h3>学生レビュー <span class="crv-count">' + list.length + '件</span></h3>';
-        if (crevFbReady() && !crevMyUid()) h += '<p class="crv-note">口コミは、大学ごとのデータ分離を確認できるまで停止しています。</p>';
+        if (crevFbReady() && !crevMyUid()) h += '<p class="crv-note">口コミを書くにはログインが必要です（マイページからログインできます）。</p>';
         if (crevThanksKey === k) h += '<div class="crv-thanks"><b>投稿ありがとう！</b><p>この科目で ' + all.length + '件目のレビューです。3件以上たまると、履修登録の候補に★が表示されます。</p></div>';
         if (years.length > 1){
           h += '<div class="crv-ytabs" role="tablist" aria-label="年度で絞る">';
@@ -20549,33 +20458,11 @@ window.__mjAddApply=function(all,rerender){ var p=window.__profile||{}; if(!st) 
  return out; };
 })();
 </script>
-<script id="mj-audit-off">
+<script id="mj-unset-note-js">
+/* 所属未設定の案内（旧監査用キルスイッチのスクリプトから分離して残置、2026-12-29 §19） */
 (function(){
- function off(el,msg){ if(!el) return; el.disabled=true; el.setAttribute("aria-disabled","true");
-   el.style.opacity=".45"; el.style.pointerEvents="none"; if(msg) el.title=msg; }
  function run(){
-  var MSG="大学ごとのデータ分離を確認できるまで停止しています";
-  ["btn-google-login","btn-apple-login","rev-add","btn-open-add-friend","share-master"].forEach(function(id){ off(document.getElementById(id),MSG); });
-  document.querySelectorAll("button").forEach(function(b){
-    var t=(b.innerText||"").trim();
-    if(/^(Googleでログイン|Appleでサインイン)$/.test(t)) off(b,MSG);
-    if(/友だちを追加|QRを読み取る|自分のQRコード/.test(t) && b.closest("#view-friend,#sheet-add-friend")) off(b,MSG);
-  });
-  var ac=document.getElementById("account-card");
-  if(ac && !document.getElementById("mj-acct-off")){
-    var p=document.createElement("p"); p.id="mj-acct-off"; p.className="src-note";
-    p.textContent="プレビューではログイン・口コミ・友だち・クラウド同期を停止しています。他大学とデータが混ざらない分離を確認できるまで、ボタンは押せません。時間割・課題・出欠はこの端末に保存されます。";
-    ac.appendChild(p);
-  }
-  /* マップ：公式図版が無い状態で検索・枠表示・拡大を約束しない */
-  [".tabmap-room-box",".finder-card",".map-others",".map-others-h",".map-zoom-btn",".map-campus-toggle",".map-pill-seg","#tabmap-me-legend","#tabmap-me-status","#tabmap-open-settings","#tabmap-always-upgrade"].forEach(function(q){
-    document.querySelectorAll(q).forEach(function(e){ e.style.display="none"; });
-  });
-  var g=document.getElementById("geo-settings");
-  if(g && !document.getElementById("mj-geo-off")){
-    g.innerHTML='<p class="src-note" id="mj-geo-off" style="line-height:1.7">位置情報による出欠の自動記録は未対応です。天白・八事・ナゴヤドーム前の基準データ（判定範囲）が公式資料から取れていないため、オン／オフ自体を出していません。出欠は科目詳細から自分で記録できます。</p>';
-  }
-  /* 所属未設定の案内（閉じられる） */
+/* 所属未設定の案内（閉じられる） */
   var p2=window.__profile||{};
   if(!p2.faculty && !document.getElementById("mj-unset-note") && !sessionStorage.getItem("mj-unset-closed")){
     var tt=document.getElementById("view-tt");
@@ -20593,7 +20480,6 @@ window.__mjAddApply=function(all,rerender){ var p=window.__profile||{}; if(!st) 
   } else if(p2.faculty){ var n=document.getElementById("mj-unset-note"); if(n)n.remove(); }
  }
  document.addEventListener("DOMContentLoaded",function(){ setTimeout(run,400); setTimeout(run,1600); });
- window.__mjAuditOff=run;
 })();
 </script>
 <script>

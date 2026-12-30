@@ -23,6 +23,9 @@ FILES=(
   deferred-regplan.js
   plan-meta.js
   map-info.png
+  map-tenpaku.jpg
+  map-yagoto.jpg
+  map-dome.jpg
   splash.jpg
 )
 

@@ -557,9 +557,13 @@ public class CampusFencePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerDe
     private func monitorGeometry() -> (lat: Double, lon: Double, radius: Double) {
         let regions = persistedRegions()
         let center = regions.first(where: { ($0["id"] as? String) == monitorConditionId }) ?? regions.first
-        let lat = center.flatMap { Self.doubleValue($0["latitude"] ?? $0["lat"]) } ?? 35.6847
-        let lon = center.flatMap { Self.doubleValue($0["longitude"] ?? $0["lon"]) } ?? 139.7323
-        let radius = center.flatMap { Self.doubleValue($0["radiusM"] ?? $0["radius"]) } ?? 560
+        // Fallback geometry = Meijo Tenpaku campus centre, verified
+        // 2026-12-29 from the official address (1-501 Shiogamaguchi,
+        // Tempaku-ku, Nagoya) via two independent geocoders; radius
+        // matches the JS CAMPUS_FENCES tenpaku entry.
+        let lat = center.flatMap { Self.doubleValue($0["latitude"] ?? $0["lat"]) } ?? 35.135879
+        let lon = center.flatMap { Self.doubleValue($0["longitude"] ?? $0["lon"]) } ?? 136.976365
+        let radius = center.flatMap { Self.doubleValue($0["radiusM"] ?? $0["radius"]) } ?? 550
         return (lat, lon, radius)
     }
 

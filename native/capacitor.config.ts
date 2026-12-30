@@ -7,9 +7,10 @@ const config: CapacitorConfig = {
   appId: 'com.meijo.mikata',
   appName: '名城生のミカタ',
   webDir: 'www',
-  // WebView background = Meijo claret (#782030); without this the default
+  // WebView background = the splash art's red (#A4151F, sampled from
+  // the 2026-12-29 splash illustration); without this the default
   // background flashes between the launch illustration and first web paint.
-  backgroundColor: '#782030',
+  backgroundColor: '#A4151F',
   plugins: {
     // Splash hold: keep the native launch illustration up until the web
     // splash releases it (SplashScreen.hide in the web layer).
@@ -17,7 +18,7 @@ const config: CapacitorConfig = {
     // entirely (Kwansei master43 accident). Omit the key (default 500).
     SplashScreen: {
       launchAutoHide: false,
-      backgroundColor: '#782030',
+      backgroundColor: '#A4151F',
       showSpinner: false,
     },
     // Native sign-in: the plugin only fetches the provider credential

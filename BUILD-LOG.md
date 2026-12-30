@@ -163,8 +163,16 @@ CI は GoogleService-Info.plist 配置まで check-native-prereqs で正しく�
   同時にフルアセットで出すのが安全（部分マニフェスト禁止）。デプロイ自体は未実施。
 
 ### 10.7 v2 検証値
-- zip 内の本書はパッケージ作成直前の版。MD5・サイズ・ファイル数はトップ側
-  `~/workspace/meijo-no-mikata/BUILD-LOG.md` の本節に記録する。
+- ファイル: `~/workspace/meijo-no-mikata/meijo-native-first-20261227-v2.zip`
+- **MD5: 9e9ecb783c1f1e22d2d752d7a3456024** / サイズ: 6,456,414 B / エントリ数: 122（unzip -l、ディレクトリ含む）
+- zip を展開したコピーで再検証済み: check-native-prereqs OK、
+  audit_native_vs_sophia「OK: 上智の確定値と一致」、
+  zip 内 index.html に NOT_CONFIGURED 残留 0・Web appId 実値あり、
+  zip 内 GoogleService-Info.plist はパース可（PROJECT_ID/BUNDLE_ID/REVERSED_CLIENT_ID 一致）、
+  PLACEHOLDER.txt は zip 内に無し、秘密ファイル（.p8/.p12/.mobileprovision）は zip 内に無し。
+- zip 内の本書（repo/BUILD-LOG.md）はパッケージ作成直前の版で、本節の数値だけトップ側が新しい。
+  （2026-12-27 v3 作業時にトップ側へ §11 を同期する際、本節が repo 側スタブで一時上書きされたため、
+  v2 zip 実ファイルの MD5・サイズ・エントリ数を再実測して復元した。値は実ファイルと一致。）
 
 ## 11. Apple 側完了＋Secrets キット＋v3 パッケージ（2026-12-27 夜）
 ### 11.1 Apple 側（親エージェントがブラウザで実施・確認済み）
@@ -223,3 +231,641 @@ CI は GoogleService-Info.plist 配置まで check-native-prereqs で正しく�
 5. workflow は新規 Run（Re-run 禁止）→ TestFlight 配信。
 6. **実機で Google＋Apple ログイン確認までログインは未検証**（机上・プローブ証拠のみ）。
 7. Web 本番デプロイは未実施のまま（ルール公開＋announce 作成と同時にフルアセットで出す判断・§7/§10.6）。
+
+### 11.8 v3 検証値（トップ側のみに記録。zip 内の本書は §11.7 まで）
+- ファイル: `~/workspace/meijo-no-mikata/meijo-native-first-20261227-v3.zip`
+- **MD5: d8f6e7ac936646864609c492087dc659** / サイズ: 6,458,195 B / エントリ数: 122（unzip -l、ディレクトリ含む）
+- zip を展開したコピーで再検証済み: check-native-prereqs OK、
+  audit_native_vs_sophia「OK: 上智の確定値と一致」（パス指定を `./native` 形で実行。
+  素の相対指定だと workflow 探索先の関係で WARN が出るが hard 差分ゼロ・exit 0 は同一）、
+  zip 内 index.html の MD5 = `63d67a366a0bbe56151dbf2b63012030`（UPD_STORE_URL 実値・NOT_CONFIGURED 残留 0）、
+  秘密ファイル（.p8/.p12/.mobileprovision）と PLACEHOLDER.txt は zip 内に無し。
+- 併せて交付: `meijo-secrets-kit.zip`（MD5 `3f8cfacd9589165cc6686672127136bd`・4エントリ）、
+  `SECRETS-FORMULA.txt`（1行式）、`PUSH-BLOCK.txt`（v3 版）。
+
+## 12. 訂正・確定 (2026-12-27 22:13)
+- §11 の残ステップ1 (ルール公開+announce) は完了済みに訂正: ルール公開 22:09 JST 確認、announce/appVersion {latest:1,min:0} 作成確認済み。
+- 現行パッケージは v3 のみ (v2・v1 は do-not-use)。
+
+## 13. Web 本番＋プレビュー デプロイ完了（2026-12-27 22:15–22:16 JST・実測）
+§7／§10.6／§11.7-7 で保留していた Web デプロイを実施した。保留条件（Firebase 実値＋ルール公開＋announce）は §12 で充足済み。
+
+### 13.1 デプロイ方式（兄弟大学の確立ルート）
+- スクリプト: `deploy_meijo.py`（白百合 `deploy_shirayuri.py`／明治パターンを名城用に適合）。
+  Cloudflare Workers Assets API: assets-upload-session → assets/upload → POST versions
+  （設定は現行ライブ版の script_runtime から読取・再利用）→ POST deployments 100% → workers.dev subdomain 有効化。
+- アカウント: Hyuhyu（abf2216f…、workers.dev サブドメイン sophianlife）。トークンは connector 経由（値は記録しない）。
+- マニフェストは **フルアセット 19ファイル**（部分マニフェスト無し）。deploy-src は `work/deploy-src/`
+  （repo ルートの Web 一式から組立: index / courses-light / rich-1〜4 / deferred-i18n / deferred-regplan /
+  plan-meta / firebase-config.js / manifest / splash.jpg / map-info.png / icons 180・192・512 / terms / privacy / version.json）。
+- 安全装置: 実行前に throwaway セッションで認証プローブ（401/403/429 なら無変更で停止）。
+  index の MD5 が v3 パッケージ値と一致しない場合・禁止文字列（mj-firebase-off / __mjFirebaseOff /
+  MEIJO_FIREBASE_NOT_CONFIGURED）を含む場合はスクリプトがデプロイ前に abort する。
+
+### 13.2 プレビュー（meijo-no-mikata-preview）
+- デプロイ時刻: 2026-12-27 22:15:08 JST（deployment 789c8ab8-0a0d-498b-a2ff-81ab4c2d54c9）
+- 新バージョン: **8b86bba8-867e-477c-a969-322079fa7025**（version #7）@100%
+- 検証: GET / 200・index MD5 = v3 と一致。下記 13.4 の全アセットが 200＋MD5 一致（初回パスで全通過）。
+
+### 13.3 本番（meijo-no-mikata）
+- デプロイ時刻: 2026-12-27 22:16:05 JST（deployment 5b8cab02-52ce-4ec4-8607-0390a4f06dfb）
+- 新バージョン: **bd217a43-2b83-4e7f-973b-885e8be38ad8** @100%
+- 検証（全てライブ実測）:
+  - GET / 200、index MD5 `63d67a366a0bbe56151dbf2b63012030` = v3 パッケージ index と一致。
+  - ライブ index に **mj-firebase-off / __mjFirebaseOff は無し**、実 Firebase config
+    （projectId `meijo-no-mikata`・firebaseConfig）を含むことをマーカー検査で確認。
+  - ライブ `/firebase-config.js` は 200 で `projectId: "meijo-no-mikata"` を含む（MD5 もローカルと一致）。
+  - ライブ `/courses-light.js` を取得して件数実測: **6,646件**（教室あり 5,511件）= ローカルと一致。
+  - 全アセット 200＋MD5 一致（13.4）。本番の初回アセット検査で courses-rich-1.js が1回だけ
+    MD5 不一致（伝播途中）→ 6秒後の再検査で一致。以後の検査は全通過。
+
+### 13.4 アセット別ステータス（preview・prod 共通: 全て GET 200 ＋ MD5 一致）
+| パス | サイズ | MD5 |
+|---|---|---|
+| /index.html | 1,724,555 B | 63d67a366a0bbe56151dbf2b63012030 |
+| /firebase-config.js | 573 B | 442dcdfa9fd670b0e4f8b1cec6300b3a |
+| /courses-light.js | 5,112,446 B | b6023de354174accd6214e90c3b255ec |
+| /courses-rich-1.js | 2,068,854 B | ef9222d6afacd772fdb681d63cff3c47 |
+| /courses-rich-2.js | 1,939,659 B | 3be50cde22bc1b65ca1a12d6c6ff8f6b |
+| /courses-rich-3.js | 2,055,497 B | 65c7205ede2f364de169725847a298e8 |
+| /courses-rich-4.js | 2,002,808 B | 6676cd4936bfeecb6b1cd216ca9f0d2f |
+| /deferred-i18n.js | 1,246,923 B | 5a4878765270db5c5e4acf08e6e301c4 |
+| /deferred-regplan.js | 2,787,655 B | e6b0f3d48a74a11b17c309539fd1ceef |
+| /plan-meta.js | 24 B | 4bd57f680d64b12037854ada8d677183 |
+| /manifest.webmanifest | 486 B | efffdab69ba188dbe237d8f5aec6cb06 |
+| /splash.jpg | 33,305 B | ec88269dfa717fbe6f5b73c341b43eaa |
+| /map-info.png | 36,235 B | dc54a3797ca8ec96c228ec3ce6cc3b35 |
+| /version.json | 42 B | 0e4725ffbaab38554606042e1f2bd394 |
+| /icons/icon-180.png | 2,472 B | 424ac4948c9efb5ddfdbc79fd25991e6 |
+| /icons/icon-192.png | 2,622 B | 92ee80585451041e64ffbb5ef57b6251 |
+| /icons/icon-512.png | 7,311 B | 33e652683abc3ff808ac26c0fb6e2cef |
+| /privacy.html | 4,261 B | de69e7c9a8c1f17d3da56fc8e6e9df22（リダイレクト追従で取得） |
+| /terms.html | 18,173 B | 4162d059e917190796e2666c40ab0709（リダイレクト追従で取得） |
+
+### 13.5 ロールバック情報
+- ロールバックは手動（自動では行わない）: 旧バージョンを 100% で再デプロイする。
+  - 本番の旧バージョン: **61c1fbeb-7592-461b-ac76-e4b7a5eb38d9**（2026-12-27 22:01 JST デプロイの firebase-off 版。
+    §1 計測時（12:45 JST）の本番 index とは別物で、本番は本デプロイ前に一度更新されていた。
+    その実物コピーを `prod-src/index-prev-prod-20261227.html`（MD5 e91d5fe3d4b585a8d6e1e116e0d65cd9、1,719,317 B）に保管）
+  - プレビューの旧バージョン: **06b70206-60bf-4261-82af-5a353252b334**（2026-12-20 デプロイ。
+    index 実物は `prod-src/index.html` = `prod-src/index-prev-preview-20261227.html`（MD5 95fbe6446864a27e254d7736fdac9e5d、1,587,185 B）に保管）
+- 注意: ログイン（Google＋Apple）は本デプロイで Web 上は可能になったが、**実機・実ブラウザでの
+  ログイン確認までは未検証**（机上・ライブ配信の証拠のみ）。
+
+## 13. pushブロックに run まで含める形へ変更 (2026-12-28 康裕指示)
+- 康裕の指示 (2026-12-28 20:41): 「これから、runまではうってるコードにしてよ」— 今後は push 用ブロックに `gh workflow run ios-release.yml` まで含める (PUSH-BLOCK.txt を更新済み、成功印は "MEIJO3 ALL SUCCESS + RUN STARTED")。
+- 名城の今回分は push 済み (main 84589002, 2026-12-28 20:40 JST) のため、この改訂ブロックの再貼り付けは不要。run はブラウザ側で実施中。
+
+## 14. Secrets キット改訂 (2026-12-28)
+- 2026-12-28 20:43 JST の GitHub UI 確認で、yasuhiro0602/MEIJO の Secrets は 0 件だった（康裕は push ブロックのみ実行、SECRETS-FORMULA.txt の貼り付けは未実施）。このため workflow は実行できない状態だった。
+- 対応: キットを大妻・神奈川と同型の入力なしスクリプト方式に改訂。secrets-kit/register-secrets.ps1 を新規作成（大妻テンプレートから生成、対象 repo = yasuhiro0602/MEIJO、プロファイル名 = Meijo_Mikata_App_Store.mobileprovision、成功印 "MEIJO SECRETS ALL DONE"、gh auth チェック付き、Read-Host なし、失敗時は Secret 名を出して停止）。値系3点はテンプレート記録からファイル間コピーで引き継ぎ（値は本ログに書かない）。KEYCHAIN_PASSWORD は共有キットの既存慣例値を踏襲。旧 SECRETS-FORMULA.txt 方式は廃止。
+- meijo-secrets-kit.zip 再構築: MD5 d4ca45ce358989912e56ef420c3723ae、5エントリ (distribution.p12 / AuthKey_2666M3D6A3.p8 / Meijo_Mikata_App_Store.mobileprovision / register-secrets.ps1 / README.md)。旧キット zip (3f8cfacd…) は do-not-use。
+- 照合: workflow (repo/.github/workflows/ios-release.yml) が参照する secrets は7点 (ASC_API_KEY_BASE64 / ASC_ISSUER_ID / ASC_KEY_ID / BUILD_CERTIFICATE_BASE64 / BUILD_PROVISION_PROFILE_BASE64 / KEYCHAIN_PASSWORD / P12_PASSWORD) で、スクリプトの登録7点と完全一致。不一致なし。
+- 構文確認: pwsh がこのマシンに無いため実行リントは未実施。手動確認で括弧・引用符の対応、関数定義と7点の呼び出し、fail-fast の exit 経路を確認済み（大妻の実働テンプレートと同構造）。
+- 残: 康裕がキットを展開して register-secrets.ps1 を実行 → その後 workflow 新規 Run（push ブロック改訂版には gh workflow run を含む形に更新済み）。
+
+## 15. 週目表示の学年暦対応＋カレンダー実日付の網羅確認 (2026-12-29)
+
+康裕の全大学指示: 「すべての大学になげて、ただししっかりと学事歴を反映させること」
+「とくに、この週から冬休みだけど、水曜まではとか授業はあったりするから要注意」／
+追加指示: 「そこも直して」「しっかり学事歴みるんだよ」（学事暦が反映できておらず
+「全部今日が11/17になっている」という指摘。芝浦では開発用シナリオ日が残っていた）。
+
+### 15.1 週目表示の修正（curWeekFor 書き換え）
+- 方式: 学期開始日を起点とする従来の7日ブロックを維持しつつ、各ブロックについて
+  そのキャンパスの学年暦（__MJ_CALS）で授業日が1日でもある週だけを数えるよう変更。
+  - 授業日判定（新 helper mjIsClassDayStr）: 暦に載る日は区分が "class" の日のみ授業日。
+    載らない日は学期範囲内（__MJ_CAL_RANGES）の日曜以外を授業日とする（classify と同じ模型。
+    祝日講義日は暦に class として載るため拾える）。
+  - 丸ごと休業の週は数えない。休業が週途中から始まっても授業日が残る週は数える
+    （例: 天白・ドーム前 後期ブロック12/24–30 は 12/24–26 が授業日のため数える）。
+  - 学期終了後は最終の授業週で止まる（増えない）。開始前は 1。
+  - 暦データが無いキャンパス（薬学部4〜6年次 yagoto_none 等）は従来の単純計算にフォールバック。
+- 上限（新 helper curWeekCappedFor(c)）: 表示週数 = min(授業週, その科目の授業計画の回数)。
+  回数は sessionItems(c).length（授業計画の kind="s" 項目数）。通年科目は annualRange で
+  この学期分（to-from）に換算。計画未読込で回数不明（0）の場合は上限なし、1未満にはしない。
+  適用箇所: 詳細の週ピル（授業計画見出し）、詳細の wkNow（今週判定）、curIdxFor、
+  meetingsTotal のフォールバック（従来の min(…,16) も併用）。
+- 机上ハーネス（work/week-harness.js）: 実際の index.html から __MJ_CALS /
+  __MJ_CAL_RANGES と新関数を抽出し、Date を固定して実行。**18件全て PASS**。
+  - tempaku_dome 後期: 2026-09-17→1、2026-12-22→14、2026-12-29→15（12/24–26授業日のため数える）、
+    2027-01-05→16、2027-02-01→16（総授業週16で停止）。
+    ※親の想定「1/5→15」とは異なるが、暦データ上 12/31–1/6 のブロックには 1/5（火曜⑭・最終授業日）
+    という授業日が含まれるため、その週は授業週として数えるのが仕様どおり。総授業週は16。
+    14回計画の科目ではピル表示は上限で 14 になる（ハーネスで確認済み）。
+  - yagoto_1 後期: 2026-12-29→15、2027-01-05→16。八事1年は月曜始まりのため
+    12/28–1/3 のブロックは全日 off で丸ごと休業週となり、実際にスキップされることを確認。
+  - yagoto_23 後期: 2026-12-21→15（最終授業週）、2027-01-10→15（範囲終了後も不変）。
+  - 前期 sanity: 2026-04-10→1。yagoto_none フォールバック=従来計算（12/29→15）。
+  - capped: 14回計画で 1/5→14、12/29→14。計画不明→上限なし。通年（28回・秋分14）→14。
+- 全コピー同期: repo / web / native/www / native/ios/App/App/public /
+  repo/native/www / repo/native/ios/App/App/public / work/deploy-src の index.html が
+  全て MD5 **8277ffc78e9f24ed4c3edaacb7a571ae** で一致。verify_web.py 全項目 true
+  （JS構文・科目数 6,646 等は不変）。
+
+### 15.2 固定日・シナリオ日の網羅 grep（追加指示1）
+- 出荷ツリー全体（index.html + 全JS。i18n辞書・コメントは除外）を grep:
+  日付リテラル代入、new Date("...")、Date.now 上書き、scenario / FIXED_TODAY /
+  mockToday / debugDate 等の機構、URLパラメータ経由の日付指定、localStorage からの
+  選択日復元 — **いずれも無し**。
+- ヒットしたのは正規の学年暦データのみ（TERM_STARTS / __MJ_CALS / __MJ_CAL_RANGES /
+  NO_CLASS_DATES / 祝日表 HOL）。"2026-11-17" のリテラルはコード内に無く、
+  deferred-i18n.js の辞書文中に現れるだけ（日付機構とは無関係）。
+- calSel は初期値 null → 初回描画で実今日が入り、以後はユーザーのタップでのみ変わる。
+  Date.parse の使用は iCal フィード解析のみ（正規用途）。除去すべきものは無かった。
+
+### 15.3 ヘッドレス実描画の確認（追加指示2）
+- 実物: Chromium headless（playwright 同梱 chromium-headless-shell、TZ=Asia/Tokyo、
+  実時計）で repo/ を HTTP 配信して読み込み、カレンダーシートを開いて DOM を採取。
+  スクリプト work/cal-render-check.js、スクリーンショット work/cal-render-20261229.png。
+- 結果（2026-12-29 11:27 JST 時点）:
+  - 初期表示月: 「2026年 12月」= 今月 ✓（HTML 内の静的プレースホルダ「2026年 11月」は
+    起動時 renderCal で実月に置き換わることを実描画で確認）
+  - 今日セル（.today）= 2026-12-29、初期選択セル（.sel）= 2026-12-29 = 今日 ✓
+  - 今日セルをタップした詳細: 「2026年12月29日（火） ― 窓口閉鎖期間（冬）（今日）」
+    = 「（今日）」表示あり、分類も公式暦どおり冬季窓口閉鎖 ✓
+
+### 15.4 __MJ_CALS と公式2026年度学年暦のスポット照合（追加指示3）
+- 照合した公式資料（実物取得・2026-12-29）:
+  - 名城大学公式「令和7・8年度名城大学カレンダー」 https://www.meijo-u.ac.jp/student_staff/pdf/calendar.pdf
+  - 薬学部サイトの同カレンダー https://www-yaku.meijo-u.ac.jp/files/2026_meijoh_univ_yagoto_calendar.pdf
+- 照合項目（キャンパスキー3種 × 学期開始/終了・冬季休業の開始/終了・大学祭・開学記念日・補講日）:
+  - tempaku_dome: 前期 対面開始 4/10 ✓／前期対面終了 7/22 ✓／補講 7/23 ✓／前期試験 7/24〜 ✓／
+    後期開始 9/14・対面開始 9/17 ✓／冬季窓口閉鎖 12/27〜1/4 ✓／後期最終 1/5（火曜⑭）✓／
+    補講・遠隔 1/6〜8 ✓／後期試験 1/9〜23・予備 1/25 ✓／大学祭 準備10/29・祭10/30,31・片付け11/1 ✓／
+    開学記念日 9/22 ✓ — 全て一致
+  - yagoto_1: 前期開始 4/6 ✓／前期対面終了 7/15 ✓／後期開始 9/14 ✓／補講 12/19,26・1/6〜8 ✓／
+    冬季 12/27〜1/4 ✓／対面終了 1/5 ✓／後期試験 1/12〜19 ✓／大学祭・開学記念日は全学と同一で一致 ✓
+  - yagoto_23: 前期開始 4/6 ✓／前期対面終了 7/8 ✓／前期補講 7/2〜7,9 ✓／後期開始 9/14 ✓／
+    補講 12/16〜23 ✓／対面終了 12/21 ✓／冬季窓口閉鎖の開始 12/28 ✓／後期試験 1/12〜19 ✓／
+    大学祭・開学記念日 一致 ✓
+- **ズレは無し。__MJ_CALS / __MJ_CAL_RANGES への修正は不要だった。**
+
+### 15.5 Web デプロイ（v4）
+- deploy_meijo.py の index MD5 定数と MESSAGE、OLD_VERSION_ID（ロールバック先）を現行に更新。
+- プレビュー: 2026-12-29 デプロイ、version **066fa50c-eb76-458a-80b7-594732d04ba3**（#8）@100%、
+  deployment 06137fa7-7ac4-458d-96db-7c2c0330f0e4。全19アセット 200＋MD5一致。
+  ロールバック先: 8b86bba8-867e-477c-a969-322079fa7025。
+- 本番: 2026-12-29 デプロイ、version **11857103-6212-43c0-980d-3ed6f4427db7**（#6）@100%、
+  deployment a1d94f01-2313-4748-b426-a80c2edede39。全19アセット 200＋MD5一致。
+  ロールバック先: bd217a43-2b83-4e7f-973b-885e8be38ad8。
+- ライブ実測: 本番 index MD5 = 8277ffc78e9f24ed4c3edaacb7a571ae（新ソースと一致）、
+  ライブ本文に curWeekCappedFor / mjIsClassDayStr を含むことを grep で確認。
+
+### 15.6 パッケージ v4
+- **現行: `meijo-update-20261229-v4.zip`**（repo/ の内容そのまま＝更新パッケージ）。
+  MD5・サイズ・エントリ数はトップ側の本節末尾に記録（zip 内の本書には載せない、v3 の前例どおり）。
+- **v3 zip（meijo-native-first-20261227-v3.zip）はコードとしては do-not-use**
+  （週目表示が旧計算のまま）。ただし v3 のビルド自体は既に TestFlight 配信済みで有効。
+- PUSH-BLOCK.txt（トップ・repo 両方）を v4 用に更新: 既存リポジトリへの更新形
+  （新規フォルダに展開 → git init → fetch → reset --soft origin/main → commit → push →
+  gh workflow run、成功印 `MEIJO4 ALL SUCCESS + RUN STARTED`）。
+  git 部分はローカルの bare リモートで模擬実行し、削除ファイルの反映まで含めて
+  リモートのツリーが zip のツリーと完全一致することを確認済み。
+- ビルド run #1（v3）: GitHub API 実測で **2026-12-28 20:50 JST に success 完了**
+  （run 52288939207）。初回ビルドは App Store Connect へ配信済み。
+- **ログイン（Google＋Apple）は引き続き実機未検証**（机上・ライブ配信の証拠のみ）。
+- v4 zip 実測: `~/workspace/meijo-no-mikata/meijo-update-20261229-v4.zip`
+  **MD5: bee05d8a4c81adb5f11f7d3d3fa645a0** / サイズ: 6,468,246 B / エントリ数: 122（unzip -l、ディレクトリ含む）
+- git 模擬の差分注記: リモートに載らないのは native/ios/.gitignore の生成物4点
+  （App/App/public、capacitor.config.json、config.xml、capacitor-cordova-ios-plugins）のみで、
+  v3 の実 push と同一挙動（CI が cap sync で再生成。run #1 成功で実証済み）。
+## 16. キャンパス座標の確定（2026-12-29・康裕の全大学指示「マップが適当なのは座標が正確に取れていないから。キャンパスと座標を正確に合わせて」）
+
+### 16.1 棚卸し（変更前・出荷ツリー全体を grep 実測）
+- index.html（全7コピー同一 MD5 8277ffc7…）:
+  - GEO_CAMPUS = 天白 (35.1356, 136.9761) r550
+  - GEO_BLDGS = 天白 (35.1356, 136.9761) r650 / 八事 (35.1400, 136.9750) r550 / ナゴヤドーム前 (35.1845, 136.9465) r500
+  - CAMPUS_FENCES = tenpaku r800 / yagoto r700 / dome r650（中心は GEO_BLDGS と同じ概略値）
+  - MAP_GEO_BOX = {0..1}（ピン投影オフ。map-info.png は実地図ではなく案内プレースホルダ画像のため。コメント内の設計ボックスは旧中心基準だった）
+- CampusFencePlugin.swift（native/ と repo/native/ の両コピー）: monitorGeometry() の最終フォールバックが
+  **上智・四谷 (35.6847, 139.7323) r560 のハードコード**（フェンス未保存時のみ使用される値だが、他大学座標の残置）。
+- ネイティブ設定・その他の JS ファイルに座標リテラルは無し（grep 実測）。
+- 併せて見つけた欠陥:
+  1. **geoDistanceM が未定義**: 呼び出し4か所（geoOnCampusAt / geoCertainlyInside）はあるのに定義が移植時に脱落。
+     出荷コードでは geo 判定関数が実行時エラーになる状態だった（移植元の実働モジュールには定義あり）。
+  2. map-info.png の alt 4か所が実物と違う説明（「天白キャンパス アクセシビリティマップ（大学公式マップの画像そのもの）」
+     「八事キャンパス 公式キャンパスマップ（鳥瞰イラスト）」— 実物は「公式校舎配置図への導線は下のカードにあります」という案内画像）。
+  3. マップ画面の注記に「位置情報出欠は3キャンパスの基準データが無く未対応です」という現状と違う文（フェンスは実装済み）。
+  4. 八事ペインの建物ボタンが「1号館／2号館」（実在の建物名は新1号館・新2号館・新3号館・7号館）。
+  5. TAB_BLDGS / TAB_FACS は空配列（天白の建物・設備リスト未投入。建物位置は公式PDFを正とする注記で
+     正直に倒してあり、座標作業の今回対象外として不変更・記録のみ）。
+  6. GEO_AUTO_LABEL が全キャンパス「天白で自動」表示（ラベル文言の問題で座標ではないため不変更・記録のみ）。
+
+### 16.2 確定値と根拠
+公式住所（名城大学公式サイト「キャンパス・施設紹介」https://www.meijo-u.ac.jp/about/campus/ で実物確認）:
+- 天白: 〒468-8502 名古屋市天白区塩釜口一丁目501番地
+- 八事: 〒468-8503 名古屋市天白区八事山150番地
+- ナゴヤドーム前: 〒461-8534 名古屋市東区矢田南四丁目102番9
+
+ジオコードは公式住所に対して2系統（国土地理院アドレス検索 API / 地図サービス map.geocode の FULL_ADDRESS 一致）で実施し、
+補助に OpenStreetMap のキャンパス敷地ポリゴン実測を使った。
+
+| キャンパス | 国土地理院 | 地図サービス | 採用中心 | 旧中心 | 旧→新の移動 |
+|---|---|---|---|---|---|
+| 天白 | (35.135921, 136.976532) | (35.135836, 136.976199) | (35.135879, 136.976365) = 2系統の中点 | (35.1356, 136.9761) | 39m |
+| 八事 | (35.136852, 136.968323) | (35.136849, 136.968464) | (35.136850, 136.968393) = 中点 | (35.1400, 136.9750) | **695m** |
+| ナゴヤドーム前 | 丁目代表点 (35.188564, 136.944626) のみ | (35.189393, 136.944069) 番地一致 | (35.189393, 136.944069) | (35.1845, 136.9465) | **587m** |
+
+- 2系統の開き: 天白 32m / 八事 13m（実質一致）。ドーム前は国土地理院が番地まで落とせなかったため番地一致側を採用し、
+  OSM の校舎ポリゴン（名城大学の建物ウェイ）中心 (35.189105, 136.944122) と 32m で一致することを裏取りとした。
+- 旧八事座標は八事駅寄りの点でキャンパス敷地から約700m外れ、旧ドーム前座標も敷地から約590m南に外れていた。
+
+### 16.3 半径の根拠（OSM 敷地ポリゴンを実測し、採用中心からの最大距離で決めた）
+- 天白: 敷地ポリゴン（73点）の最大 306m → 判定 r400（余裕 94m）
+- 八事: 敷地ポリゴン（14点）の最大 127m → 判定 r250。天白中心との距離 733m > 400+250 で判定円同士は重ならない
+- ナゴヤドーム前: 校舎ウェイの全点が中心から 126m 以内 → 判定 r250
+- GEO_CAMPUS（天白）の radiusM は GEO_BLDGS 天白と不揃いだった 550/650 を 400 に統一
+- CAMPUS_FENCES は従来パターン（判定 +150m）: tenpaku 550 / yagoto 400 / dome 400
+  （フェンスは起動トリガー用で判定円より広いのは仕様どおり）
+- Swift フォールバックは天白中心 (35.135879, 136.976365) + フェンス半径 550 に置換
+
+### 16.4 変更内容（index は全7コピー同期し新 MD5 0c365e940fe0d68418202d5066795e5b で一致）
+- GEO_CAMPUS / GEO_BLDGS / CAMPUS_FENCES を確定値へ（コメントも確定根拠に書き換え）
+- geoDistanceM を移植元の定義（ハバーサイン）どおりに復旧
+- Swift monitorGeometry フォールバックを名城・天白へ置換（両コピー）
+- map-info.png の alt 4か所を実物どおりの説明（「キャンパスマップ（公式校舎配置図への案内画像）」）に修正
+- マップ注記の「基準データが無く未対応」を「公式住所から確定した値を使っています（2026-12-29 照合）」に修正
+- 八事ボタン表記を新1号館／新2号館に修正（新3号館・7号館のボタン追加はしていない＝押せる建物は増やしていない）
+- MAP_GEO_BOX は 0..1（オフ）のまま。コメント内の設計ボックスだけ新中心基準
+  （lat 35.130379–35.141379 / lon 136.970365–136.982365、半径400m判定円が収まる大きさ）に更新
+- verify_web.py の geo_meijo チェックを新値アサーションに更新
+
+### 16.5 机上検証
+- verify_web.py: 全15項目 true（JS 構文 ALL PASS、科目 6,646・rich 合計 6,646・教室 5,511 は不変）
+- audit_native_vs_sophia.py（repo/native）: **hard 差分ゼロ・exit 0**。WARN 1件 = CampusFencePlugin.swift が
+  上智と10行差分（フォールバック座標・半径3行＋説明コメント4行。名城の中心である以上、上智の四谷座標と
+  一致する方が誤りなので意図した差分）
+- check-native-prereqs.sh: OK（exit 0）
+- ヘッドレス実描画（work/geo-check.js、Chromium headless で repo/ を実配信し、出荷 index から抽出した
+  実コードをページエンジンで評価）: **13/13 PASS** —
+  3キャンパス中心・天白敷地ポリゴン南西隅・八事敷地ポリゴン北西隅・ドーム前校舎中心は内側 true、
+  旧八事点・旧ドーム前点・名古屋駅・四谷（東京）は false（旧八事点は従来 true になっていた場所で false が正しい）、
+  粗測位 verdict は天白中心 acc300m → true、八事中心 acc300m → null（不明）。
+  マップ画面を実際に開き、注記の新文と img alt 2件が新値であることを DOM で確認。
+  スクリーンショット: work/geo-render-20261229.png
+
+### 16.6 Web デプロイ（v5）
+- プレビュー: 2026-12-29 デプロイ、version **1fa173dc-1be3-4114-9658-81433b718754**（#9）@100%、
+  deployment be5a8906-1958-4c4e-a92b-36c1af3efac8。全19アセット 200＋MD5一致。
+  ロールバック先: 066fa50c-eb76-458a-80b7-594732d04ba3。
+- 本番: 2026-12-29 デプロイ、version **ce85da96-2d63-4a2a-9184-84aa351a7628** @100%。
+  全19アセット 200＋MD5一致。ライブ index MD5 = 0c365e940fe0d68418202d5066795e5b、
+  本番本文に新座標（35.136850 / 35.189393, 136.944069）を含むことを curl+grep でも確認。
+  ロールバック先: 11857103-6212-43c0-980d-3ed6f4427db7。
+
+### 16.7 パッケージ v5
+- **現行: `meijo-update-20261229-v5.zip`**（repo/ の内容そのまま＝更新パッケージ。
+  MD5・サイズ・エントリ数はトップ側の本節末尾に記録、v3 の前例どおり）
+- **v4 zip（meijo-update-20261229-v4.zip）は push 前に v5 へ差し替えたため do-not-use**
+  （v4 の内容＋本節の座標修正が v5。康裕が push するのは v5 のみ。v3 ビルド自体は TestFlight 配信済みで有効）
+- PUSH-BLOCK.txt（トップ・repo 両方）を v5 用に更新: 既存リポジトリへの更新形
+  （成功印 `MEIJO5 ALL SUCCESS + RUN STARTED`、commit master5）。
+- git 部分はローカルの bare リモートで模擬実行済み: v3 ツリーで seed したリモートへ
+  v5 の手順（展開 → init → fetch → reset --soft origin/main → commit → push）が成功し、
+  リモートのツリーと zip のツリーの差分は native/ios/.gitignore の生成物4グループ
+  8ファイル（App/App/public 配下3点、capacitor.config.json、config.xml、
+  capacitor-cordova-ios-plugins 配下3点）のみ
+  ＝ v3/v4 の実績と同一挙動（CI が cap sync で再生成。run #1 成功で実証済み）。
+- **ログイン（Google＋Apple）と位置情報による出席判定は引き続き実機未検証**
+  （机上・ライブ配信・ヘッドレス描画の証拠のみ）。
+- v5 zip 実測: `~/workspace/meijo-no-mikata/meijo-update-20261229-v5.zip`
+  **MD5: e307fc60e4447cf7907f7895f89f0f7c** / サイズ: 6,473,412 B / エントリ数: 122（unzip -l、ディレクトリ含む）
+- zip を展開したコピーで再検証済み: index.html MD5 = 0c365e940fe0d68418202d5066795e5b（全コピーと一致）、
+  audit_native_vs_sophia「OK: hard な食い違いなし」（WARN は §16.5 の意図した Swift 差分のみ）、
+  check-native-prereqs OK、旧座標（35.6847 / 139.7323 / 35.1400 / 35.1845）の残留 0。
+
+## 17. カレンダー連携カードの撤去（2026-12-29・康裕の指示「未確認って何、しっかり調査して」）
+
+### 17.1 調査結論（要約・再調査不要の確定事実）
+- 名城の LMS は **WebClass**（日本データパシフィック製）。課題・締切は WebClass の中にある
+  （名城大学情報センター「情報センター利用ガイド2026」3-7 が公式根拠）。
+- **WebClass という製品自体にカレンダー／iCal エクスポート機能が無い**（ベンダー公式
+  「WebClass 主な機能のご紹介」Ver.11.14.0 の機能構成はタイムライン／配布資料／レポート課題／
+  成績管理／メッセージ／お知らせ／出席管理のみでカレンダーの章が無く、"iCal" は 0 件。
+  ベンダーの連携紹介ページが挙げる連携先にもカレンダー／iCal 連携は無い）。
+- 名城の統合ポータル／学務システムにもフィード発行機能は無い（学生ガイドブック全学共通事項
+  Ⅵ．学務システムの機能全列挙に記載なし。"iCal" "エクスポート" は 0 件。学務の
+  「スケジュール登録」は学内での個人予定登録であり、WebClass の課題締切は含まれない）。
+- → 名城は「連携のない大学」。康裕の既定方針（連携先が無い大学では連携カード自体を
+  出さない）に従い、課題タブのカレンダー連携カードを撤去した。
+- 留保: 名城の WebClass 利用マニュアル本体は SSO ログイン後の学内公開のみで学外から
+  実物を開けなかった。ただし結論は ①ベンダー製品仕様（機能の不存在）②名城公式ガイド
+  2種の機能全列挙（記載なし）の独立した2系統で裏付けられており、大学独自カスタマイズで
+  iCal 発行だけを追加した形跡は公開情報のどこにも無い。
+
+### 17.2 §3 記述の訂正
+- §3 の「iCal 連携は名城に発行経路の確認が無いため未追加（課題タブは既存の手入力経路のまま）」
+  という記述は**実物と食い違っていた**。実際には上智系譜の移植時に、カード本体
+  （旧 index.html 5282–5309 行）と取込 JS 一式（同 15752–16011 行）が「未確認」文案付きで
+  入っており、入力欄の例示 URL `https://www.meijo-u.ac.jp/student_staff/calendar/export_execute.php?…`
+  は実在しない偽プレースホルダ（上智系譜のドメイン差し替え）だった。本節で撤去し、記述を訂正する。
+
+### 17.3 撤去範囲（index.html・全コピー共通）
+- HTML: 課題タブの `.ical-card` 一式（見出し「カレンダー連携（名城での取得方法は未確認）」・
+  説明文・「公式学生ページでURLを取得する」ボタン・URL 入力欄・保存／連携解除ボタン・
+  手順 details）を全て削除。偽プレースホルダ URL も完全除去。
+- CSS: `<style id="ical-style">` からカード用ルールを全て削除。既存ユーザーの端末に残る
+  連携由来の課題（src:"ical"）の「連携」バッジ表示に必要な `.tk2-ical-badge` のみ残置
+  （理由は 17.4 の既存データの扱い参照）。
+- JS: 取込エンジン一式（ICAL_LS_KEY／設定の保存・読込／CapacitorHttp・fetch 取得／
+  VEVENT・RRULE 解析／科目名突合／icalApplyEvents／自動更新／UI 同期／イベント配線 IIFE）を
+  全て削除し、課題タブ表示時の `icalOnTaskViewOpen()` 呼び出しも除去した。
+  デッドコードとして残す選択肢もあったが、外部 URL を fetch するエンジンを「無効化したつもり」
+  で残す事故を防ぐため全削除を選択した。
+- 他要素への不干渉: 課題タブの他要素（締切リマインド、手入力の課題追加・編集・履歴）と
+  他大学の iCal 機能には一切触れていない。差分は名城の連携カード周辺のみ（−16,603 chars）。
+
+### 17.4 既存データ（取込済み iCal 課題）の扱い
+- 連携で取り込んだ課題（src:"ical"）は、エンジン撤去後は**通常の静的な課題として保持**される。
+  描画は renderTasks の汎用経路（src:"ical" のバッジ分岐は条件表示のみで ical 関数を呼ばない）、
+  削除は deleteTaskById（src を見ない汎用削除）、完了切替・編集も汎用経路のため、
+  連携 UI が無くても表示・削除・編集は従来どおり可能で、データが壊れる経路は無い（机上確認）。
+- localStorage の `mikata-ical-v1`（連携 URL の設定）は二度と読み込まれない無害な残置
+  （端末内に留まるだけで送信もされない）。自動更新も止まるため、取り込み済み課題は
+  最終取得時点の内容で固定される（鮮度が止まる点だけが実質的な変化）。
+
+### 17.5 範囲外として触らなかったもの（記録）
+- 課題タブ内の「公式学生ページ」リンクカードの注記「（アプリでは未確認です）」は、
+  連携カードではなく外部リンクカード側の文言のため今回の撤去対象外とした（親判断待ち）。
+- その他の「未確認」文字列（シラバス詳細リンクの「実地未確認」注記、卒業要件データ内の
+  「未確認」、照合ラベル「照合：未確認」、位置許可の状態表示）はいずれもカレンダー連携と
+  無関係のため不変更。
+- prod-src/index.html は §15／§16 の同期対象外の旧スナップショット（デプロイ・出荷に
+  不使用）のため不変更（カードは残っているが実物には出ない）。
+
+### 17.6 机上検証
+- 全7コピー（repo / web / native/www / native/ios/App/App/public / repo/native/www /
+  repo/native/ios/App/App/public / work/deploy-src）の index.html が新 MD5
+  **825c153d9069af180acd88792384a976** で一致。
+- verify_web.py: 全15項目 true、JS 構文 ALL PASS、科目 6,646・rich 合計 6,646・教室 5,511 は不変。
+- ヘッドレス実描画（work/ical-removal-check.js、Chromium headless で repo/ を実配信し
+  課題タブを開いて DOM を採取）: **PASS** — #ical-card / #ical-toggle / #ical-url 要素なし、
+  #task-list と締切リマインドカード（#trem-card）は存在、実行時例外 0 件（ical 言及 0）、
+  本文に iCal 系の「未確認」文案と export_execute の文字列なし。
+  証跡スクリーンショット: work/ical-removal-taskview-20261229.png（時間割画面が正常描画）。
+
+### 17.7 Web デプロイ（v6）
+- deploy_meijo.py の MESSAGE／OLD_VERSION_ID／index MD5 定数を v6 に更新し、FORBIDDEN に
+  再混入防止マーカー（「名城での取得方法は未確認」／export_execute／ical-toggle／ical-card）を追加。
+- プレビュー: 2026-12-29 デプロイ、version **b1c3b1ef-043b-43bc-9fbe-6c52dc88012b** @100%。
+  全19アセット 200＋MD5一致。ロールバック先: 1fa173dc-1be3-4114-9658-81433b718754。
+- 本番: 2026-12-29 デプロイ、version **2be87d2d-487c-478a-87bf-678a692eec61** @100%。
+  全19アセット 200＋MD5一致。ロールバック先: ce85da96-2d63-4a2a-9184-84aa351a7628。
+- ライブ実測: 本番・プレビューとも index MD5 = 825c153d9069af180acd88792384a976。
+  ライブ本文で ical-card / ical-toggle / export_execute /「名城での取得方法は未確認」/
+  「取得手順は未確認」が全て 0 件であることを curl+grep で別途確認済み。
+
+### 17.8 パッケージ v6
+- **現行: `meijo-update-20261229-v6.zip`**（repo/ の内容そのまま＝ v5 の内容＋本節の撤去。
+  MD5・サイズ・エントリ数はトップ側の本節末尾に記録、従来どおり）。
+- **v5 zip（meijo-update-20261229-v5.zip）は push 前に v6 へ差し替えたため do-not-use**
+  （康裕が push するのは v6 のみ。v3 ビルド自体は TestFlight 配信済みで有効）。
+- PUSH-BLOCK.txt（トップ・repo 両方）を v6 用に更新: 既存リポジトリへの更新形
+  （成功印 `MEIJO6 ALL SUCCESS + RUN STARTED`、commit master6）。
+- git 部分はローカルの bare リモートで模擬実行済み: v3 ツリーで seed したリモートへ
+  v6 の手順（展開 → init → fetch → reset --soft origin/main → commit → push）が成功し、
+  リモートのツリーと zip のツリーの差分は native/ios/.gitignore の生成物4点
+  （App/App/public、capacitor.config.json、config.xml、capacitor-cordova-ios-plugins）のみ
+  ＝ v3〜v5 の実績と同一挙動（CI が cap sync で再生成。run #1 成功で実証済み）。
+- **ログイン（Google＋Apple）は引き続き実機未検証**（机上・ライブ配信・ヘッドレス描画の証拠のみ）。
+- v6 zip 実測: `~/workspace/meijo-no-mikata/meijo-update-20261229-v6.zip`
+  **MD5: dd7a6c4a22a5d3dcac5429887389907f** / サイズ: 6,460,490 B / エントリ数: 122（unzip -l、ディレクトリ含む）
+- zip を展開したコピーで再検証済み: index.html MD5 = 825c153d9069af180acd88792384a976（全コピーと一致）、
+  audit_native_vs_sophia「OK: hard な食い違いなし」（WARN は §16.5 の意図した Swift 差分のみ）、
+  check-native-prereqs OK、iCal 系マーカー（ical-card / ical-toggle / export_execute /
+  「名城での取得方法は未確認」）の残留 0。git 模擬後のリモート側 index.html MD5 も
+  825c153d9069af180acd88792384a976 で一致。
+
+## 18. アイコン差し替え（2026-12-29・康裕の決定「それぞれの大学にそれらのロゴをなげて」）
+
+### 18.1 採用アイコン
+- 採用: `icon-candidates/meijo-icon-red-20261229.webp`（1024×1024。芝浦型の積層プレート
+  ＋ MIKATA ワードマークの構成そのまま、色だけ名城レッドに合わせた版。2026-12-29 に
+  康裕が採用決定し、各大学へ配布する指示が出たもの）。
+- **シャチホコ案（`meijo-icon-shachihoko-20261229.webp`）は廃案** — 使用しない。
+- 変換: webp → PNG（透過なし・白背景のまま。1024 はそのまま変換、512/192/180 は
+  LANCZOS リサイズ）。splash は変更していない（アイコンのみ）。
+
+### 18.2 置換箇所（棚卸しのうえ同じ配置・同じファイル名で置換）
+- 1024×1024（新 MD5 **0d40ab6af42e33238190cafefa6dd3cb**、318,051 B）:
+  - `repo/native/assets/icon.png`
+  - `repo/native/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`
+  - `native/assets/icon.png`（トップ側ミラー）
+  - `native/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`（トップ側ミラー）
+- Web アイコン一式（各ディレクトリの icon-512 / icon-192 / icon-180）:
+  - 配置: `repo/icons/`、`repo/native/www/icons/`、`web/icons/`、`work/deploy-src/icons/`（計12点）
+  - 新 MD5: 512 = **ffc6493245bad7721220a7df70a19886**（131,648 B）／
+    192 = **553ca4ff68ac5f7cfecb994c441527c2**（32,323 B）／
+    180 = **f55dc43cc383bd541382a172d00bc3bf**（28,695 B）
+- 対象外: `prod-src/icons/` は §17.5 の規約どおり同期対象外の旧スナップショットのため
+  不変更。`native/ios/App/App/public/`・`repo/native/ios/App/App/public/` にはアイコン
+  実ファイルは無い（cap sync 生成物、cordova ファイルと index のみ）。
+
+### 18.3 小サイズ視認（机上・目視）
+- 96px 相当: 積層プレート3段と「MIKATA」の文字が明瞭に読める。欠け・切れなし。
+- 48px 相当: プレートの識別は明瞭。文字は小さいが輪郭で判読可能。A の地球儀部分は
+  青い三角状に潰れるが、これは採用元デザイン（芝浦の元絵）自体の特性であり変換の
+  劣化ではない。証跡: `work/icon-check-96.png` / `work/icon-check-48.png`。
+
+### 18.4 机上検証
+- verify_web.py: 全15項目 true、JS 構文 ALL PASS、科目 6,646・教室 5,511 は不変。
+- audit_native_vs_sophia.py（repo/native）: **hard 差分ゼロ・exit 0**（WARN は §16.5 の
+  意図した Swift 差分のみ）。check-native-prereqs: OK。
+
+### 18.5 Web デプロイ（v7）
+- deploy_meijo.py の MESSAGE／OLD_VERSION_ID を v7 に更新（index 本体は v6 から
+  不変のため MD5 アサーション 825c153d9069af180acd88792384a976 は据え置き）。
+- プレビュー: 2026-12-29 デプロイ、version **d785e847-34b2-426a-99bc-64f83ba8de58**
+  （#11）@100%。全19アセット 200＋MD5一致。ロールバック先: b1c3b1ef-043b-43bc-9fbe-6c52dc88012b。
+- 本番: 2026-12-29 デプロイ、version **839bf602-1e9b-40c4-b7d4-eae906039d4b**
+  @100%。全19アセット 200＋MD5一致。ロールバック先: 2be87d2d-487c-478a-87bf-678a692eec61。
+- ライブ実測（curl で独立確認）: 本番・プレビューとも icon-180 = f55dc43c… /
+  icon-192 = 553ca4ff… / icon-512 = ffc64932… で新アイコンと一致。本番 icon-180 は
+  初回 curl で旧エッジキャッシュ（旧 MD5）を引いたが、ETag は新アセットの値であり、
+  再取得では新 MD5 に一致した（配信側の問題ではない）。
+
+### 18.6 パッケージ v7
+- **現行: `meijo-update-20261229-v7.zip`**（repo/ の内容そのまま＝ v6 の内容＋本節の
+  アイコン差し替え。MD5・サイズ・エントリ数はトップ側の本節末尾に記録、従来どおり）。
+- **v6 zip（meijo-update-20261229-v6.zip）は push 前に v7 へ差し替えたため do-not-use**
+  （康裕が push するのは v7 のみ。v3 ビルド自体は TestFlight 配信済みで有効）。
+- PUSH-BLOCK.txt（トップ・repo 両方）を v7 用に更新: 既存リポジトリへの更新形
+  （成功印 `MEIJO7 ALL SUCCESS + RUN STARTED`、commit master7）。
+- git 部分はローカルの bare リモートで模擬実行済み（詳細はトップ側の本節末尾に記録）。
+- **ログイン（Google＋Apple）は引き続き実機未検証**（机上・ライブ配信の証拠のみ）。
+- v7 zip 実測: `~/workspace/meijo-no-mikata/meijo-update-20261229-v7.zip`
+  **MD5: 120a0fba14375ddbf9ff3953fac800f5** / サイズ: 7,375,484 B / エントリ数: 122（unzip -l、ディレクトリ含む）
+- zip を展開したコピーで再検証済み: index.html MD5 = 825c153d9069af180acd88792384a976（全コピーと一致）、
+  新アイコン MD5（1024 = 0d40ab6a…／512 = ffc64932…／192 = 553ca4ff…／180 = f55dc43c…）が
+  zip 内の全配置で一致、audit_native_vs_sophia「OK: hard な食い違いなし」（WARN は §16.5 の
+  意図した Swift 差分のみ）、check-native-prereqs OK。
+- git 模擬の差分注記: v3 ツリーで seed したローカル bare リモートへ v7 の手順
+  （展開 → init → fetch → reset --soft origin/main → commit → push）が成功し、
+  リモートのツリーと zip のツリーの差分は native/ios/.gitignore の生成物4グループ
+  （App/App/public、capacitor.config.json、config.xml、capacitor-cordova-ios-plugins）のみ
+  ＝ v3〜v6 の実績と同一挙動（CI が cap sync で再生成。run #1 成功で実証済み）。
+  模擬後のリモート側 index.html MD5 も 825c153d9069af180acd88792384a976 で一致し、
+  新アイコンもリモートに載っていることを clone で確認済み。
+
+## §19 重大欠陥: プレビュー時代キルスイッチ `mj-audit-off` の残置（2026-12-29 夜）
+
+### 19.1 欠陥の正体
+- 康裕の実機スクショ（2026-12-29 22:46、本チャット）: マイページの Google／Apple
+  ボタンがグレーアウトし、「ログイン・口コミ・友だち・クラウド同期は、大学ごとの
+  データ分離を確認できるまで停止しています」「プレビューでは…ボタンは押せません」
+  と表示され、ログインが押せなかった。対象は TestFlight build 1（v3 パッケージ）。
+- 原因は index.html 内の `<script id="mj-audit-off">`（約20310行）。プレビュー時代
+  （Firebase 未接続）に機能を止めるための監査用キルスイッチで、DOMContentLoaded
+  後に無条件で次を実行していた:
+  1. ログインボタン（btn-google-login / btn-apple-login 等）を disabled 化し
+     「大学ごとのデータ分離を確認できるまで停止しています」を付ける
+  2. アカウントカードに「プレビューではログイン・口コミ・友だち・クラウド同期を
+     停止しています…ボタンは押せません」の注記を追加
+  3. マップの検索・枠・拡大・キャンパス切替等を display:none 化
+  4. geo-settings の中身を「位置情報による出欠の自動記録は未対応です…オン／オフ
+     自体を出していません」に差し替え
+- ログイン最優先ルール（LOGIN NEVER-BREAK）違反の重大欠陥として扱った。
+
+### 19.2 混入経緯（判明した事実のみ）
+- 同スクリプトは Firebase 未接続のプレビュー段階で「未接続のまま押せる見た目に
+  しない」ために入れた監査用スイッチで、Firebase 接続（実プロジェクト統合）後も
+  撤去されずに残置された。v3〜v7 の全パッケージの index に含まれていた。
+- 同スクリプト内には正規機能「所属未設定ガイダンス（mj-unset-note）」も同居して
+  いたため、撤去時にその部分だけを独立スクリプト `<script id="mj-unset-note-js">`
+  として分離・保存した（div 側と同じ id "mj-unset-note" をスクリプトに付けると
+  ガード条件がスクリプト自身に一致して注記が永久に出なくなるため、id を分けた）。
+
+### 19.3 対応
+- `mj-audit-off` を全コピー（repo / web / repo/native/www / work/deploy-src /
+  native/www / 両 native ios public = 7コピー）から完全除去。全コピー MD5 一致:
+  5abbbd897d73104a1d4adcf7cb50b734。
+- 静的文案の棚卸し（「停止しています／停止中／プレビューでは／未対応です」を全数
+  grep し、1件ずつ判定）: 21件を正確一致アサート付きで書き換え。
+  - アカウントカード説明 →「ログインすると、口コミ・友だち・クラウド同期が
+    使えます。時間割・課題・出欠はログインなしでもこの端末に保存されます。」
+  - me-meta 初期値・三項演算（旧8941行）から「（ログインは停止中）」を除去
+  - 口コミゲート →「ログインすると口コミが使えます」系の通常文案に
+  - 友だち空表示・共有注記・QR注記・プロフィール保存注記・地図検索プレース
+    ホルダ・geo シート注記（v5 確定の判定範囲に基づく文案）・学期詳細注記・
+    マップ状態文・ランディング見出し等を実態に合わせて修正
+  - 条件付き表示（口コミゲートの crevFbReady() && !crevMyUid() 条件等）は、
+    Firebase 接続済みの現在正しく働くことをコードで確認し、条件自体は残置
+- 残置と判定したもの（理由付き）: 薬学部4〜6年次の学年暦「未対応」（公式
+  カレンダー自体が無く事実）、卒業要件の対象外学部・入学年度の「未対応」
+  （実データ範囲の事実）、Firebase 未設定時のフォールバック文（apiKey 設定済みの
+  現在は到達不能）、位置情報が取れない端末向け文、TAB_FACS 空配列のため到達
+  不能な分岐、内部コメント、利用規約の「利用の停止」条項（通常の法的条項）。
+- 再発防止: deploy_meijo.py の FORBIDDEN に `mj-audit-off` を追加（デプロイ時に
+  混入していれば FAIL する）。
+
+### 19.4 机上検証（証跡: work/v8-check.js / v8-login-probe3.js / v8-check-*.png）
+- verify_web.py: 全項目 true、JS 構文 ALL PASS、科目 6,646・教室 5,511 不変。
+- ヘッドレス実描画（440×956）: マイページで Google／Apple ボタンが disabled
+  でなく opacity 1・表示あり、キルスイッチ注記なし、me-meta は「所属と名前は
+  この端末に保存されます」。アカウントカードは新文案で表示（スクショ
+  work/v8-check-mypage.png）。
+- ログインフロー開始の証明: Firebase モジュール（gstatic 10.12.2）が読み込まれ
+  初期化され（window.__fbAccount が object）、#btn-google-login に click
+  リスナーが付いていることを CDP で確認。クリックで signInWithPopup が呼ばれ、
+  ヘッドレスでは `auth/popup-blocked`（合成クリックではポップアップが開けない
+  環境側ポリシー）となり、アプリ所定のエラー文が fb-login-status に表示された。
+  ＝認証フローは JS エラーなく開始する。OAuth 完遂はヘッドレス不可のため
+  未検証であり、実機での Google／Apple ログイン確認が引き続き完了条件。
+  （注: 当初モジュールが読み込まれなかったのはサンドボックスのプロキシ仕様
+  〈Chromium が資格情報付きプロキシを拒否／MITM CA〉が原因で、アプリの欠陥では
+  ない。ローカル中継プロキシ work/relay-proxy.py 経由で再現・切り分け済み。）
+- geo-settings: 出欠自動記録のマスタースイッチ（#geo-master, role=switch）が
+  描画され、差し替え文は無い（work/v8-check-geo.png）。
+- audit_native_vs_sophia.py: hard 差分ゼロ（WARN は §16.5 の意図した Swift 差分
+  のみ）。check-native-prereqs: OK。capacitor.config は正常（CapacitorHttp なし、
+  skipNativeAuth: true、launchShowDuration の 0 指定なし）。
+
+### 19.5 Web デプロイ（v8）
+- deploy_meijo.py の MESSAGE／OLD_VERSION_ID／index MD5 アサーションを v8 に更新。
+- プレビュー: version **8fa9fe8d-80e4-4c22-81f8-ab73a252f45a** @100%。
+  ロールバック先: d785e847-34b2-426a-99bc-64f83ba8de58。
+- 本番: version **ac3b6f53-4005-49b2-a199-3fc24f56d373** @100%。
+  ロールバック先: 839bf602-1e9b-40c4-b7d4-eae906039d4b。
+- ライブ実測（curl 独立確認）: 本番・プレビューとも index MD5
+  5abbbd897d73104a1d4adcf7cb50b734 一致、`mj-audit-off` 0件、キルスイッチ文言
+  0件。新アセット（map-tenpaku/yagoto/dome.jpg、splash.jpg）も MD5 一致で配信。
+
+### 19.6 パッケージ v8
+- **現行: `meijo-update-20261229-v8.zip`** = v7 内容＋§19＋§20 の修正一式。
+  （MD5・サイズ・エントリ数は本節末尾に追記する。）
+- **v7 zip は未 push のまま v8 へ一本化し do-not-use**（康裕が push するのは
+  v8 のみ）。v3 由来の build 1 は TestFlight 配信済みだが、本欠陥を含むため
+  v8 ビルドでの差し替えが前提。
+
+## §20 公式イラストマップ実装＋スプラッシュ差し替え（2026-12-29 夜）
+
+### 20.1 キャンパスマップ（康裕提供の公式イラスト3枚）
+- 素材: 康裕が本チャットに送った公式イラストマップ（~/workspace/user/files/ の
+  2026-12-29 アップロード）。八事×2 は同一画像の重複、天白×1、ナゴヤドーム前×1、
+  残り1枚はアプリのスクショ。使用した3枚を map-tenpaku.jpg（1206×1153）/
+  map-yagoto.jpg（1206×1125）/ map-dome.jpg（1206×905）として全アセットツリー
+  （repo / web / repo/native/www / work/deploy-src）に配置し、sync-www.sh の
+  FILES（両コピー）と deploy_meijo.py の VERIFY_PATHS・必須リストに追加。
+- 実装（上智の2面構成を踏襲し、両面で overlay % を 1:1 同一に維持）:
+  - マップタブ・コース詳細シートの両面で、天白ステージの画像を map-tenpaku.jpg、
+    八事ステージを map-yagoto.jpg に差し替え（従来はプレースホルダ map-info.png）。
+  - キャンパス切替に第3の「ナゴヤドーム前」を新設（両面に pane＋トグル＋拡大表示）。
+  - 天白: TAB_BLDGS に23件（共通講義棟北/南/東、タワー75、6〜14号館、研究実験棟
+    I〜IV、附属図書館、本部棟、新体育館、LIONS ARENA、クラブハウス棟、校友会館）。
+    数値キーは教室記号の号館番号と対応。講義棟・タワー等は教室記号の英字展開と
+    推測で結ばず専用キー（lecN 等）とし、従来の「断定しません」注記と矛盾させない。
+  - 八事: 従来の新1号館・新2号館に加え、新3号館・7号館・体育館・学生会館
+    （城薬ホール）のボタン＋ハイライトを両面に追加（計6件、MEJIRO_INFO 記入）。
+  - ドーム前: 東館・南館・北館・西館・メインゲートのボタン＋ハイライト（計5件、
+    DOME_INFO 記入）。
+  - 「模式図は作っていません＋公式PDFリンクのみ」の #mj-map-note を、イラスト
+    マップ掲載の案内文に書き換え（公式PDFリンクは補助として残置）。
+- 座標の取り方（康裕の念押し「しっかり座標確認してよ」「設備と位置もしっかり
+  的確に適合させて。あと反応する縁の大きさもね」への対応）:
+  - 全34枠を visual grounding で各画像自身のラベル・建物描画から取得し、
+    オーバーレイ確認画像（work/map-overlay-*-v1.png）に描いて1点ずつ目視照合。
+    10号館（タワー75裏の建物へ寄せ）とメインゲート（入口位置へ縮小）の2件を
+    修正し、最終値で v2 を再描画して再照合した（work/map-overlay-*-v2.png、
+    赤=枠、青=当たり判定の拡大環）。
+  - 当たり判定は上智実装と同一: .map-hl は建物フットプリントの % 枠で、
+    視覚枠の外側に ::after（inset:-7px）の透明な拡大環を持つ。選択は枠でなく
+    建物チップ／ボタンで行うため、隣接枠の重なりは誤タップにならない。
+  - 残置した制限: 教室記号パーサは上智由来のまま（英字コード教室 N/S/E/DS 等は
+    シートマップを開けない）。v8 ではパーサ意味論を変えず、制限として記録する。
+  - MAP_GEO_BOX（現在地ピン投影）は無効のまま: イラストマップは実縮尺の地理図
+    ではないため投影すると誤表示になる。コメントを実態に合わせて更新した。
+- 地理座標の再照合（出荷ツリー現行値 vs v5 確定値）: **完全一致**。
+  GEO_CAMPUS 天白 35.135879, 136.976365 判定 r400 / CAMPUS_FENCES r550、
+  八事 35.136850, 136.968393 判定 r250 / fence r400、ドーム前 35.189393,
+  136.944069 判定 r250 / fence r400。Swift 側に上智（四谷）座標の残存なし。
+  geoDistanceM も v5 で復旧済みのものが現行ツリーにあることを確認。
+- ヘッドレス検証（work/v8-check.js）: 3キャンパスとも画像が実ロード
+  （naturalWidth 1206）され、切替が働き、チップ/ボタンのタップで対応する
+  建物の .map-hl.hit が立つ（タワー75→t75、新3号館→m3、西館→d4）ことを
+  DOM で確認。スクショ: work/v8-check-map-tenpaku.png / -tenpaku-t75.png /
+  -yagoto.png / -dome.png。
+
+### 20.2 スプラッシュ差し替え
+- 素材: splash-candidates/meijo-splash-20261229.webp（1152×2048、名城レッド地に
+  白線画のドーム前キャンパス棟、右下 MIKATA ロゴ）。康裕が芝浦スプラッシュを
+  参考に作らせた新イラスト。
+- 旧状態の問題: iOS Splash.imageset の Default PNG は 2732×2732 の正方形で、
+  明治で起きた失敗（正方形＋AspectFill で中央しか見えない）と同型だった。
+- 方式（芝浦の実績方式を踏襲）: 背景色 #A4151F（素材四隅から実測）で
+  1170×2532（端末アスペクトの縦キャンバス）を敷き、原画を幅フィットで
+  中央に配置。原画のままでは 440×956 で横幅の 81.8% しか見えず、右下ロゴ
+  （右端 約96.5%）が切れる。キャンバス方式では表示範囲 99.5% 以上となり
+  ロゴまで全て入る。
+- シミュレーション証跡: work/splash-sim-440x956.png（440×956 AspectFill 相当）
+  を目視確認し、建物全体と右下 MIKATA ロゴが欠けずに表示されることを確認。
+- 差し替え先: iOS Splash.imageset の Default PNG 6枚×2ツリー
+  （repo/native・native）、native/assets/splash.jpg ×2、splash.jpg
+  （repo / web / work/deploy-src / repo/native/www）。Web 側 splash.jpg も
+  同一画像（cover 表示で同じ見え方）。
+- あわせて capacitor.config.ts と生成済み capacitor.config.json（2ツリー）の
+  backgroundColor を #782030 → #A4151F（素材の赤）に合わせ、起動画面から
+  Web 初回描画までの継ぎ目の色差を無くした。config の他の値（SplashScreen の
+  launchAutoHide: false 等）は変更していない。
+- デプロイは §19.5 の v8 に含む（ライブ splash.jpg MD5 333b40c2842e2747c1ba846b98e709e6
+  で一致確認済み）。
