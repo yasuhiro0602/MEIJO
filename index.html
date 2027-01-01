@@ -4063,6 +4063,19 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
        する（boot-gate が解除する。上限はスプラッシュ側3800ms）。
        スナップショットが描けた場合は下で解除する。 */
     window.__ttBootHold = true;
+    window.__ttBootHold = true;
+    /* 起動高速化（2026-12-21 round76）：スナップショットが使えない起動でも、
+       このアカウントの端末内 fullstate（配置＋配置レコード）が完全なら、
+       本編の初回描画（端末内状態からの描画）はスナップショットと同等に
+       信頼できる。boot-gate がその描画を確認した時点でスプラッシュを
+       解除するための旗。uid マーカーが無い（ゲスト）場合は立てない。 */
+    try {
+      var __fsBoot = JSON.parse(localStorage.getItem("mikata-fullstate-v1::" + uid) || "null");
+      if (__fsBoot && __fsBoot.placed && Object.keys(__fsBoot.placed).length > 0 &&
+          __fsBoot.placedRecs && Object.keys(__fsBoot.placedRecs).length > 0) {
+        window.__ttLocalStateOk = true;
+      }
+    } catch (e) {}
     var raw = localStorage.getItem(key);
     if (!raw) return;
     var snap = JSON.parse(raw);
@@ -4078,11 +4091,12 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       function p2(n){ return (n < 10 ? "0" : "") + n; }
       return mon.getFullYear() + "-" + p2(mon.getMonth() + 1) + "-" + p2(mon.getDate());
     })();
-    if (!snap.wk || snap.wk !== wkNow) {
-      try { window.__bootDiagSnap = { state: "stale", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
-      try { localStorage.removeItem(key); } catch (e) {}
-      return;
-    }
+    /* 週の判定は版数・完全性の後へ回す（round76）：週だけが古くても、
+       版数（配置・配置順・日付つき変更・学期）が一致していれば時間割の
+       中身は同一なので、週バッジの差し替えは後続の実描画に任せて
+       スナップショットを即時表示する（従来は破棄して約4秒の
+       スプラッシュ保持になっていた＝週替わり月曜の初回起動）。 */
+    var snapWkStale = !snap.wk || snap.wk !== wkNow;
     /* 版数チェック（2026-12-10 step3）：週が合っていても、保存後に
        時間割データ（配置・配置順・日付つき変更・学期）が変わっていれば
        スナップショットは描かずに破棄する。課題など無関係な変更では
@@ -4145,6 +4159,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       window.__ttBootIncomplete = true;
       return;
     }
+    if (snapWkStale) window.__ttSnapStaleWeek = true;
     window.__ttSnapDv = snap.dv;
     var g = document.getElementById("tt-grid");
     if (!g) return;
@@ -4159,7 +4174,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     window.__ttBootHold = false;
     window.__ttSnapAt = Date.now();
     if (window.__bootMark) window.__bootMark("snap");
-    try { window.__bootDiagSnap = { state: "applied", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
+    try { window.__bootDiagSnap = { state: snapWkStale ? "applied-stale-week" : "applied", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
     window.__ttSnapUid = uid || "";
     window.__ttSnapCodes = snap.codes || [];
     window.__ttSnapHTML = snap.html;
@@ -4215,6 +4230,9 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     mo.observe(g, { childList: true });
     var iv = setInterval(function(){
       if (done) return;
+      /* 週遅れスナップショット（round76）：本編の初回描画（今週の実データ
+         描画）が済んだら、プル完了を待たずにそちらへ渡す。 */
+      if (window.__ttSnapStaleWeek && window.__bootMarks && window.__bootMarks.bootDone) { lift(true); return; }
       if (window.__syncPullDone === true) { lift(true); return; }
       if (window.__fbAccount === null) { lift(true); return; }
       if (window.__fsUid && window.__fsUid !== window.__ttSnapUid) { lift(true); return; }
@@ -5295,7 +5313,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
           </div>
 
           <!-- ============ マップ ============ -->
-          <div class="screen view" id="view-map"><div class="acard" id="mj-map-note"><h3>キャンパスマップ</h3><p>3キャンパスの公式イラストマップを掲載しています。上の切替でキャンパスを選ぶと、そのキャンパスの地図が表示されます。建物ボタンや教室検索で建物を選ぶと、地図上で枠表示されます。</p><p><a href="https://www.meijo-u.ac.jp/student_staff/guidebook/guidebook_C.pdf" target="_blank" rel="noopener" style="font-weight:800;color:#AF1D3B">名城大学 校舎配置図（公式PDF）を開く</a>（建物の正確な位置は公式PDFが正です）</p><p><b>天白</b> 〒468-8502 名古屋市天白区塩釜口一丁目501番地。法・経営・経済・情報工・理工・農。タワー75、共通講義棟南／北／東、研究実験棟I〜IV、6・9・10・11・12・13号館、本部棟、校友会館、LIONS ARENA。</p><p><b>八事</b> 〒468-8503 名古屋市天白区八事山150。薬学部。新1号館・新2号館・新3号館・7号館・学生会館（城薬ホール）。</p><p><b>ナゴヤドーム前</b> 〒461-8534 名古屋市東区矢田南4-102-9。外国語・人間・都市情報。北館（DN）・西館（DW）・南館（DS）・東館。</p><p class="src-note">教室記号の展開（S/N/H/E/T/Kなど）は公式資料同士で食い違うため断定しません。位置情報出欠の判定座標は、3キャンパスの公式住所から確定した値を使っています（2026-12-29 照合）。</p></div>
+          <div class="screen view" id="view-map">
             <div class="appbar"><button class="abar-btn btn-menu" type="button" aria-label="メニューを開く" aria-expanded="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><div class="sem-pill map-pill"><span class="map-pill-title">マップ</span><span class="map-pill-seg" role="group" aria-label="キャンパス切替"><button type="button" id="tabmap-campus-yotsuya" class="on" aria-pressed="true">天白</button><button type="button" id="tabmap-campus-mejiro" aria-pressed="false">八事</button><button type="button" id="tabmap-campus-dome" aria-pressed="false">ナゴヤドーム前</button></span></div></div>
             <div class="tabmap-room-box">
               <label class="tabmap-room-label" for="tabmap-room-q">教室番号・設備名で探す<small>1文字入力で候補が出ます</small></label>
@@ -6947,11 +6965,6 @@ window.__mjPlanNote=function(c){ return c.period>=1&&c.period<=7
   : 'この科目は曜日・時限が公式時間割表に無いため、回数は未確定です。公式シラバスで日程を確認してください。'; };
 </script>
 <script>window.__ONDEMAND={};</script>
-<!-- 起動高速化（2026-12-09 実機監査）：Sortable は元は <head> で
-     パースを止めていた。tt-snap-boot より後・本体スクリプトより前の
-     この位置なら、回線が遅くてもスプラッシュとスナップショットが
-     先に描け、本体からの利用順序も変わらない。 -->
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>
 /* 起動構造化（2026-12-10 step2）：遅延スクリプトの共通ローダー。
    src ごとに Promise を1つだけ持ち、失敗時はキャッシュを消して
@@ -12151,6 +12164,10 @@ function __splitGrading(rows){
            同じ部品で内訳を描き、見出し右上の丸いシェブロンで開閉できる（状態は独立）。 */
         var bar = document.getElementById("tt-credits-bar");
         if (bar){
+          /* round70: 内訳の開閉に合わせて .tt-fill の固定高を解除/復帰する
+             （CSS の .cb-open ルールと対。理由は ttfill-fix 内の注記参照） */
+          var fill = bar.parentElement;
+          if (fill && fill.classList) fill.classList.toggle("cb-open", !!termBarOpen);
           var total = curCreditsTotal();
           bar.innerHTML = '<button type="button" class="cb-head" id="tt-credits-toggle" aria-expanded="'+(termBarOpen ? "true" : "false")+'" aria-controls="tt-credits-detail">' +
             '<span class="cb-label"><b>今学期の合計単位数</b></span>' +
@@ -13646,6 +13663,14 @@ function __splitGrading(rows){
         if (!canvas) return;
         if (window.__fbAccount && window.__fbAccount.username){
           if (drawRealQR(canvas, window.__fbAccount.username)) return;
+          /* round78: ライブラリは起動時に読み込まない。到着後に描き直す
+             （それまではプレースホルダ表示）。 */
+          if (typeof window.qrcode !== "function" && window.__loadScriptOnce){
+            window.__loadScriptOnce("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js").then(function(){
+              drawMyQR(document.getElementById("my-qr-mini"));
+              drawMyQR(document.getElementById("my-qr-big"));
+            }).catch(function(){});
+          }
         }
         drawQRPlaceholder(canvas);
       }
@@ -14047,7 +14072,22 @@ function __splitGrading(rows){
         }
         var video = document.getElementById("scan-video");
         if (typeof window.jsQR !== "function"){
-          scanFail("読み取り用の部品を読み込めませんでした", "通信環境を確認してください。@IDを友だち検索欄に貼って探すこともできます。");
+          /* round78: ライブラリは起動時に読み込まない。ここで読み込んで
+             到着後にスキャンを再開する（失敗時は従来の案内を出す）。 */
+          if (!window.__loadScriptOnce || window.__scanLibLoading){
+            scanFail("読み取り用の部品を読み込めませんでした", "通信環境を確認してください。@IDを友だち検索欄に貼って探すこともできます。");
+            return;
+          }
+          window.__scanLibLoading = true;
+          setScanStatus('読み取り用の部品を読み込んでいます<span>少々お待ちください…</span>');
+          window.__loadScriptOnce("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js").then(function(){
+            window.__scanLibLoading = false;
+            if (typeof window.jsQR === "function"){ startScan(); }
+            else scanFail("読み取り用の部品を読み込めませんでした", "通信環境を確認してください。@IDを友だち検索欄に貼って探すこともできます。");
+          }).catch(function(){
+            window.__scanLibLoading = false;
+            scanFail("読み取り用の部品を読み込めませんでした", "通信環境を確認してください。@IDを友だち検索欄に貼って探すこともできます。");
+          });
           return;
         }
         if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function" || !video){
@@ -16147,7 +16187,8 @@ function __splitGrading(rows){
         layoutTabPill();
       }
       function initDrawerSortable(el, after){
-        if (!el || !window.Sortable) return;
+        if (!el || !window.Sortable || el.__sortableInit) return;
+        el.__sortableInit = true;
         window.Sortable.create(el, {
           animation: 180,
           delay: 200,
@@ -16194,7 +16235,9 @@ function __splitGrading(rows){
         });
         syncTabbarToDrawer(drawerNavMain);
       }
-      if (tabOrderList && window.Sortable){
+      function initTabOrderSortable(){
+        if (!tabOrderList || !window.Sortable || tabOrderList.__sortableInit) return;
+        tabOrderList.__sortableInit = true;
         window.Sortable.create(tabOrderList, {
           animation: 180,
           delay: 200,
@@ -16212,6 +16255,22 @@ function __splitGrading(rows){
           }
         });
       }
+      /* SortableJS の遅延ロード（2026-12-21 audit2）：到着後に3リストへ
+         初期化する。到着前・失敗時は並び替えだけが無効で他は従来どおり。
+         load イベントでも再試行する（ローダーは失敗時にキャッシュを
+         消すため、再呼び出しで再取得になる）。 */
+      window.__initSortables = function(){
+        initDrawerSortable(drawerNavMain, function(){ syncTabbarToDrawer(drawerNavMain); syncTabOrderList(); });
+        initDrawerSortable(document.getElementById("drawer-nav-sub"), null);
+        initTabOrderSortable();
+      };
+      window.__initSortables();
+      try {
+        window.__loadScriptOnce("https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js").then(function(){ window.__initSortables(); }).catch(function(){});
+      } catch (e) {}
+      window.addEventListener("load", function(){
+        if (!window.Sortable) { try { window.__loadScriptOnce("https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js").then(function(){ window.__initSortables(); }).catch(function(){}); } catch (e) {} }
+      });
       /* swipe: left edge -> open, left swipe (while open) -> close; the panel follows the finger */
       var swStartX = 0, swStartY = 0, swMode = null, swPos = 0;
       function drawerW(){ return drawerEl.offsetWidth || 300; }
@@ -19061,6 +19120,7 @@ function __splitGrading(rows){
       function __repArr(dst, src){ dst.length = 0; Array.prototype.push.apply(dst, src); }
       function __repObj(dst, src){ Object.keys(dst).forEach(function(k){ delete dst[k]; }); Object.keys(src).forEach(function(k){ dst[k] = src[k]; }); }
       function __persistRestore(){
+        if (typeof window.__ttBootFsKey === "undefined") { try { window.__ttBootFsKey = __fsKey(); } catch (e) { window.__ttBootFsKey = null; } }
         var d = null;
         try { var raw = localStorage.getItem(__fsKey()); if (raw) d = JSON.parse(raw); } catch (e) {}
         if (!d || d.v !== 1) { __save(); return; }
@@ -19870,8 +19930,6 @@ html, body{ overflow-x:hidden !important; }
   } catch (e) {}
 })();
 </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
     
     <script>
       // PWA: service worker registration (failure-isolated; the app works without it)
@@ -19954,9 +20012,22 @@ html, body{ overflow-x:hidden !important; }
   if (window.__ttBootHold && typeof window.__ensureLight === 'function') {
     try { window.__ensureLight().catch(function(){}); } catch (e) {}
   }
+  /* 起動高速化（2026-12-21 round76）：端末内 fullstate（uid マーカーの
+     アカウント分）が完全で、本編の初回描画がその科目セルを既に描いて
+     いるなら、その描画はスナップショットと同等の確度があるとして、
+     プル＋カタログ到着を待たずにスプラッシュを解除する。従来は
+     スナップショットが無い／版数不一致の起動がすべてこの経路に落ち、
+     実機で約3.5〜4秒スプラッシュが保持されていた。ゲスト（マーカー
+     無し）では __ttLocalStateOk が立たないため従来どおり。 */
+  function gridDrawn(){
+    try {
+      var g = document.getElementById('tt-grid');
+      return !!(g && g.querySelector('.cell.course'));
+    } catch (e) { return false; }
+  }
   var iv = setInterval(function() {
     var ready = window.__ttBootHold
-      ? ((window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500)
+      ? ((window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500 || (window.__ttLocalStateOk && window.__ttBootFsKey && window.__ttBootFsKey !== "mikata-fullstate-v1" && gridDrawn()))
       : (typeof window.__fbAccount !== 'undefined' || Date.now() - t0 > 1200);
     if (ready){
       clearInterval(iv);
@@ -20415,6 +20486,12 @@ html, body{ overflow-x:hidden !important; }
 #view-tt .tt-fill .next-strip, #view-tt .tt-fill .tt-dash,
 #view-tt .tt-fill .credits-bar{ flex:0 0 auto; }
 #view-tt .tt-fill .tt{ flex:1 1 auto; height:auto; min-height:0; }
+/* round70 (2026-12-20): 単位内訳を開いた時だけラッパーを内容に合わせて
+   伸ばせるようにする。固定高のままだと、開いた内訳の高さぶんグリッドが
+   flex で潰され、セル内容がグリッド枠をはみ出して内訳リストに重なる
+   （康裕実機報告 2026-12-20）。閉じている間は従来どおり固定高で
+   1画面フィットを維持する。 */
+#view-tt .tt-fill.cb-open{ height:auto; min-height:calc(100% + 110px); }
 </style>
 <style id="attmodel-fix">
       #sheet-course .plan li.plan-note{ color:var(--app-sub); cursor:default; }

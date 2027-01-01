@@ -869,3 +869,161 @@ CI は GoogleService-Info.plist 配置まで check-native-prereqs で正しく�
   launchAutoHide: false 等）は変更していない。
 - デプロイは §19.5 の v8 に含む（ライブ splash.jpg MD5 333b40c2842e2747c1ba846b98e709e6
   で一致確認済み）。
+- v8 zip: MD5 **72a886a239ebe345a8f89189ee20b3d0**、15,314,322 B、128 エントリ
+  （v7 比の追加は map-*.jpg 6ファイルのみ、削除なし）。
+- PUSH-BLOCK.txt（トップ・repo 両方）を v8 用に更新（成功印
+  `MEIJO8 ALL SUCCESS + RUN STARTED`、commit master8）。
+- git 部分はローカル bare リモートで模擬実行済み: v7 状態を main に seed し、
+  v8 ブロックの手順（展開→init→fetch→reset --soft→commit→push）が成功。
+  模擬後の clone で index MD5 5abbbd89…・splash.jpg / map-tenpaku.jpg の MD5・
+  新スプラッシュ imageset（1170×2532）を確認した（capacitor.config.json は
+  gitignore 対象の生成物で clone には含まれず、CI の cap sync が
+  capacitor.config.ts（#A4151F 反映済み）から再生成する＝従来どおり）。
+
+## §21 実機指摘4件＋マップ説明文削除（2026-12-31、v9）
+
+大原則（康裕の強い指示）: 参考は上智・法政・青学の実働コードだけ。以下5件は
+すべて上智の現行 index.html（~/workspace/sophia-no-mikata/index.html）の実物と
+値レベルで照合し、上智の形に合わせて直した。移植したセグメントは上智と
+バイト一致であることを diff で確認済み。
+
+### 21.1 項目1: 単位パネルがセルを潰す
+- 実機指摘（大妻チャット経由）: 「下の単位開いたら潰れる、下に展開すれば
+  いいじゃん？なんで上にいくの、そしたらそもそもセルなんて潰れない」
+- 上智との照合: 上智には round70（2026-12-20、康裕実機報告を受けて上智に
+  入った修正）があり、renderCreditsBar が内訳の開閉に合わせて .tt-fill に
+  cb-open クラスを付け外しし、CSS `#view-tt .tt-fill.cb-open{ height:auto;
+  min-height:calc(100% + 110px); }` が固定高を解除して下方向に伸ばす。
+  名城には JS トグル・CSS ルールとも無かった（移植漏れ）。
+- 修正: 上智の CSS ルール＋注記と JS トグルをそのまま移植（ttfill-fix
+  ブロックと renderCreditsBar、どちらも上智とバイト一致）。
+- 机上検証（work/v9-check2.js、実在の後期科目25件をゲスト fullstate に
+  seed し 440×956 で実測）:
+  - v8（修正前）: 開くとグリッド高 774.5→**0**、セル高 125.95→**30**
+    （min-height まで潰壊。内訳 1229px が固定高 flex の内側で膨らみ、
+    グリッドが完全に潰れる＝実機報告の再現）。
+  - v9: 開くと .tt-fill が 964→2127.83 に伸び（下方向展開・ページが
+    スクロール）、セルは内容固有高 114.53 で **overflow 0件**。閉じると
+    125.95／774.5 に完全復帰。
+  - 参考の上智自身に同じ seed で同じ測定: 開くと fill 964→1946.41、
+    セルは固有高 102.47、overflow 0件 — v9 と同じ挙動であることを確認。
+  - 証跡: work/v9-check-credits-seeded-open.png（v9）／
+    work/v9-check-credits-seeded-open-v8.png（v8）。
+
+### 21.2 項目2: スプラッシュが長い
+- 上智との照合: ネイティブ側は既に上智形で一致（capacitor.config.ts:
+  launchShowDuration キー無し＋launchAutoHide: false、Web 側 splash
+  IIFE も上智とバイト一致）。差は Web の hide 解除条件側にあった:
+  上智 round76 の2点（週遅れスナップショットの適用、端末内 fullstate
+  による早期解除）が名城に無く、該当する起動では boot-gate の保持上限
+  （約3.8秒）までスプラッシュが残っていた。→ 21.3 と一体で移植。
+- 机上検証: 21.3 の P6/P7 参照（週遅れ seed で v9 は snap 適用と同時に
+  splashHide 506ms。v8 はスナップショットを破棄し、通常経路＝実描画＋
+  プル/カタログ到着待ちになり、ハーネス実測では splashHide 約3.4〜
+  6.1秒だった）。
+  実機の表示時間そのものは机上で断定しない（実機確認が完了条件）。
+
+### 21.3 項目3: 起動が遅い
+- 上智との実測比較（机上）: index 本体は名城 1,723,855 B／上智
+  4,056,580 B、インラインスクリプト総量は名城 1,017,540 字／上智
+  1,103,770 字で、名城の方が軽い。遅延読み込み構造（courses-light、
+  deferred-regplan、deferred-i18n を __loadScriptOnce で初回描画後）は
+  両者同形。名城だけ重かったのは次の2点で、いずれも上智の後の改善
+  （round76／round78・audit2）の移植漏れ:
+  1. **SortableJS のパースブロッキング読み込み**: 名城は本体スクリプト
+     直前に `<script src="https://cdn.jsdelivr.net/.../Sortable.min.js">`
+     （defer/async 無し）があり、毎回の起動で CDN 応答が本体のパース・
+     実行を止めていた。上智は起動時に読み込まず、ドロワー初期化の
+     タイミングで __loadScriptOnce により遅延ロードする（到着後に
+     __initSortables で3リストへ初期化、load イベントで再試行）。
+     あわせて qrcode／jsQR も名城は静的 defer タグで常時取得していた
+     が、上智は使用箇所（自分のQR描画／スキャン開始）で遅延ロード。
+  2. **round76 の起動高速化が無い**: 週遅れスナップショットを破棄して
+     全描画待ち（上智の注記では従来約4秒の保持）、スナップショットが
+     使えない起動での fullstate 早期解除が無い。
+- 修正（すべて上智からセグメント移植、バイト一致を確認）:
+  - snap-boot: __ttLocalStateOk の fullstate 完全性チェック、
+    snapWkStale 方式（週だけ古いスナップショットは破棄せず適用し、
+    実描画が済んだらプル完了を待たずに引き渡す）、
+    __ttSnapStaleWeek フラグ、bootDiagSnap の "applied-stale-week"。
+  - 本体: __persistRestore 冒頭の __ttBootFsKey 記録。
+  - boot-gate-fix: gridDrawn() と早期解除条件
+    （__ttLocalStateOk && __ttBootFsKey がアカウントキー && 科目セル
+    描画済み）。
+  - Sortable: ブロッキングタグとその注記を削除。initDrawerSortable に
+    __sortableInit ガード、initTabOrderSortable() 関数化＋ガード、
+    __initSortables＋__loadScriptOnce 遅延ロード＋load 再試行を移植。
+  - qrcode／jsQR: 静的 defer タグ2本を削除し、上智 round78 形の
+    使用箇所遅延ロード（drawMyQR／startScan）を移植。
+- 机上検証（work/v9-check2.js、CDP Fetch で Sortable の応答を3秒
+  遅延させる実験）:
+  - v9＋遅延: firstRender 740ms／bootDone 742ms／splashHide 3368ms
+    （遅延なし 3961ms と同等以下＝CDN 停滞の影響を受けない）。
+  - v8＋遅延: firstRender **3393ms**／splashHide **6087ms**（本体が
+    CDN 応答待ちで約2.7秒止まることを実測）。
+  - 週遅れ seed（work/v9-check.js P6/P7）: v9 は
+    __bootDiagSnap.state = "applied-stale-week"、__ttSnapStaleWeek
+    成立、__ttLocalStateOk 成立、splashHide 506ms。v8 は state =
+    "stale" で破棄、諸フラグ不成立。
+  - 注: ハーネスの絶対値はサンドボックス中継経由の値で、実機の体感
+    速度は机上で断定しない（ラベルは机上）。
+
+### 21.4 項目4: スプラッシュのイラストの余白過多・縮小しすぎ
+- 実機指摘: 「名城のイラスト余白おおすぎ、縮小しすぎじゃない？」
+  現行は原画（1152×2048）を 1170×2532 キャンバスに幅フィットで
+  置いたため、440×956 表示で建物の縦占有は約33%しかなかった。
+- 対応: 原画の再編集では建物全体を欠かさずに拡大できない（横長構図）
+  ため、同画風（名城レッド #A4151F 地＋白線画）で建物を大きく描いた
+  新規イラストを生成（ドーム前キャンパス2棟、ローアングル寄りの
+  構図、文字・ロゴ無し）。背景色を #A4151F に正規化して線画を合成し、
+  MIKATA ロゴは原画からピクセル単位で抽出してそのまま右下に配置
+  （ロゴの形は不変）。新マスター:
+  splash-candidates/meijo-splash-large-20261231.png（1170×2532）。
+- 机上検証: 440×956 AspectFill シミュレーションで建物＋ロゴの
+  インク縦占有が 51.4% → **84.8%** に拡大、建物全体とロゴの欠け
+  無しを目視確認。比較画像 work/splash-compare-v9.png、単体
+  work/splash-sim-v9-440x956.png（旧: work/splash-sim-old-440x956.png）。
+- 差し替え先（v8 と同じ全箇所）: iOS Splash.imageset の Default PNG
+  6枚×2ツリー、native/assets/splash.jpg ×2、splash.jpg（repo／web／
+  work/deploy-src／repo/native/www）。新 splash.jpg MD5
+  f050a621ca7ca09f05e70c33497ad77b（全コピー一致、ライブでも一致）。
+
+### 21.5 項目5: マップタブの説明文ブロック全削除
+- 実機指示（黄色マーキング付きスクショ）: 「キャンパスマップ」見出し
+  下の説明文ブロックを全部削除。対象は導入文、公式PDFリンク行、
+  3キャンパスの住所・学部・建物リスト、末尾の注記（教室記号の展開・
+  判定座標）の全て。前回「補助として残してよい」とした PDF リンクも
+  本人の明示指示により今回は削除対象。
+- 上智との照合: 上智のマップタブに同種の説明文ブロックは無い
+  （view-map 直下が appbar＝キャンパス切替、その下が検索・地図）。
+- 修正: `<div class="acard" id="mj-map-note">…</div>`（761字）を丸ごと
+  削除。JS からの参照は元々ゼロ。削除後の構成は見出し→キャンパス
+  切替→検索→地図で上智と同形。再混入防止に deploy_meijo.py の
+  FORBIDDEN へ mj-map-note と Sortable ブロッキングタグ文字列を追加。
+- 机上検証（work/v9-check.js P8）: #mj-map-note 要素なし、対象文言
+  なし、キャンパス切替3ボタン・検索欄あり、天白マップ画像
+  naturalWidth 1206 で表示、ドーム前への切替も動作。証跡:
+  work/v9-check-map.png／work/v9-check-map-dome.png。
+
+### 21.6 共通の仕上げとログイン再確認
+- 全コピー（repo／web／両 native www／両 ios public／work/deploy-src
+  = 7コピー）の index MD5 一致: abae84cb5edfb662156c03712fbb6aac。
+- verify_web.py 全項目 true・JS 構文 ALL PASS・科目 6,646／教室 5,511
+  不変。audit_native_vs_sophia.py hard 差分ゼロ（WARN は従来どおり
+  意図した Swift 差分のみ）。check-native-prereqs OK。
+  capacitor.config は不変（launchShowDuration 無し、launchAutoHide:
+  false、CapacitorHttp 無し、skipNativeAuth: true）。
+- ログイン再確認（机上、work/v8-login-probe3.js を v9 コードで再実行）:
+  mj-audit-off は全コピー0件のまま。Firebase モジュールが読み込まれ
+  初期化され（window.__fbAccount が object）、#btn-google-login に
+  click リスナーあり、クリックで「Googleのログイン画面を開いて
+  います…」と表示され認証フローが JS エラーなく開始。マイページで
+  Google／Apple 両ボタン有効（disabled でない・opacity 1）。
+  OAuth 完遂はヘッドレス不可のため未検証 — **実機での Google／Apple
+  ログイン確認が引き続き完了条件**。
+- Web デプロイ（v9）: プレビュー version
+  93e55707-13cd-4e86-90ec-390226d69996、本番 version
+  aee200c1-86ad-4375-9625-d25e0678b897、いずれも @100% でライブ
+  検証済み（index MD5 abae84cb… 一致、mj-audit-off 0件、mj-map-note
+  0件、splash.jpg MD5 一致を curl 独立確認）。ロールバック先は
+  プレビュー 8fa9fe8d…／本番 ac3b6f53…（いずれも v8）。
